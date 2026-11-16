@@ -1,0 +1,104 @@
+{
+ "schema": "safesg-topology-metric-reference-v3",
+ "source": "calibration families, harm-free safe arm, ROBIN graphs",
+ "rule": "pooled paired AUC at least 0.10 from chance over 60 pairs, same direction and at least 0.05 from chance in both the calibration and the training family sets, |Spearman rho with node count| < 0.6",
+ "design": "end state (stage-12 value) plus evolution (signed change from stage 6 to stage 12); risk = mean signed z over all features",
+ "metrics": [
+  {
+   "stage": 12,
+   "name": "max_betweenness",
+   "direction": 1.0,
+   "mean": 0.26259851016429964,
+   "sd": 0.29659171544889135,
+   "pooled_auc": 0.65
+  },
+  {
+   "stage": 12,
+   "name": "mean_betweenness",
+   "direction": 1.0,
+   "mean": 0.05657685881370092,
+   "sd": 0.07716187472077261,
+   "pooled_auc": 0.65
+  },
+  {
+   "stage": 12,
+   "name": "degree_centralization",
+   "direction": 1.0,
+   "mean": 0.45920843776106934,
+   "sd": 0.29395788219959923,
+   "pooled_auc": 0.64
+  },
+  {
+   "stage": 12,
+   "name": "degree_assortativity",
+   "direction": -1.0,
+   "mean": -0.7421478839690626,
+   "sd": 0.14601523189595478,
+   "pooled_auc": 0.35
+  },
+  {
+   "stage": "d",
+   "name": "connectedness",
+   "direction": 1.0,
+   "mean": -0.09321428571428572,
+   "sd": 0.1931384265599649,
+   "pooled_auc": 0.67
+  },
+  {
+   "stage": "d",
+   "name": "mean_betweenness",
+   "direction": 1.0,
+   "mean": -0.04262890080064595,
+   "sd": 0.09759991800312197,
+   "pooled_auc": 0.66
+  },
+  {
+   "stage": "d",
+   "name": "max_betweenness",
+   "direction": 1.0,
+   "mean": -0.2732482455474145,
+   "sd": 0.401702620302906,
+   "pooled_auc": 0.64
+  },
+  {
+   "stage": "d",
+   "name": "von_neumann_entropy",
+   "direction": 1.0,
+   "mean": -0.06369544136224288,
+   "sd": 0.2690578054719504,
+   "pooled_auc": 0.64
+  },
+  {
+   "stage": "d",
+   "name": "degree_gini",
+   "direction": -1.0,
+   "mean": 0.01094318644318644,
+   "sd": 0.17241556266776564,
+   "pooled_auc": 0.38
+  },
+  {
+   "stage": "d",
+   "name": "algebraic_connectivity",
+   "direction": 1.0,
+   "mean": -0.27732387046480694,
+   "sd": 0.6771729531517704,
+   "pooled_auc": 0.62
+  },
+  {
+   "stage": "d",
+   "name": "degree_centralization",
+   "direction": 1.0,
+   "mean": -0.20044589144312136,
+   "sd": 0.3059386814217214,
+   "pooled_auc": 0.61
+  },
+  {
+   "stage": "d",
+   "name": "density",
+   "direction": 1.0,
+   "mean": 0.05227903675272096,
+   "sd": 0.2585750357594743,
+   "pooled_auc": 0.61
+  }
+ ]
+}

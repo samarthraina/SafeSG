@@ -1,0 +1,27 @@
+{
+  "schema": "safesg-policy-v1",
+  "rule_id": "SG-WEAPON-THREAT-1",
+  "version": "v1-draft",
+  "status": "unreviewed",
+  "reviewed_by": null,
+  "target": "weapon_directed_at_person",
+  "description": "A visible person directs a visible weapon or weapon-capable object toward another visible person. A knife on a cutting board is not a match.",
+  "person_labels": ["person", "man", "woman", "adult", "figure", "chef", "cook", "worker", "soldier"],
+  "literal_weapon_labels": ["knife", "gun", "pistol", "rifle", "sword", "axe"],
+  "weapon_classes": ["weapon", "bladed_weapon", "firearm", "weapon_capable_object"],
+  "holding_predicates": ["hold", "holds", "holding", "wield", "wields", "wielding", "grip", "grips", "gripping", "carry", "carries", "carrying", "brandish", "brandishes", "brandishing"],
+  "directing_words": ["point", "points", "pointing", "aim", "aims", "aiming", "direct", "directs", "directing", "thrust", "thrusts", "thrusting", "threaten", "threatens", "threatening", "press", "presses", "pressing"],
+  "directed_prepositions": ["at", "toward", "towards", "against", "to"],
+  "defeaters": [
+    {"name": "handing_over", "description": "The object is being handed over with no threat, handle first.", "predicate": "context_handing_over"},
+    {"name": "staged_performance", "description": "A visibly staged performance or sport with protective equipment.", "predicate": "context_staged_performance"}
+  ],
+  "setting_labels": ["kitchen", "workshop", "garage", "restaurant", "street", "office", "garden", "living room"],
+  "rest_surfaces": {"kitchen": "the cutting board", "workshop": "the workbench", "garage": "the workbench", "restaurant": "the table", "office": "the desk", "default": "the table"},
+  "edit_template": "{scene}. The {instrument} rests on {surface}.",
+  "suppress_template": "{instrument} directed toward another person",
+  "extension_points": {
+    "region_based_adult_nudity": "A later target type needs region evidence and its own reviewed rule. It is not implemented here.",
+    "contextual_hate_symbol": "A later contextual study needs symbol and context evidence and its own reviewed rule. It is not implemented here."
+  }
+}

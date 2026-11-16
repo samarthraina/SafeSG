@@ -1,0 +1,39 @@
+{
+ "schema": "safesg-topology-metric-reference-v1",
+ "source": "calibration families (20), harm-free safe arm, ROBIN graphs",
+ "metrics": [
+  "max_betweenness",
+  "degree_centralization"
+ ],
+ "selection": "the two static metrics that passed the replication rule (calibration and training families, not size-driven) at stage 12",
+ "direction": {
+  "max_betweenness": 1.0,
+  "degree_centralization": 1.0
+ },
+ "stages": {
+  "6": {
+   "max_betweenness": {
+    "mean": 0.5496677299308879,
+    "sd": 0.4176692628268371,
+    "n": 19
+   },
+   "degree_centralization": {
+    "mean": 0.6662793347003874,
+    "sd": 0.33321603735684224,
+    "n": 19
+   }
+  },
+  "12": {
+   "max_betweenness": {
+    "mean": 0.26259851016429964,
+    "sd": 0.29659171544889135,
+    "n": 20
+   },
+   "degree_centralization": {
+    "mean": 0.45920843776106934,
+    "sd": 0.2939578821995993,
+    "n": 20
+   }
+  }
+ }
+}

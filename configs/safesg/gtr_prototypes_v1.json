@@ -1,0 +1,23 @@
+{
+ "schema": "safesg-gtr-prototypes-v1",
+ "written": "2026-11-10, before any GTR feature was computed or any gate was run",
+ "source": "violence subcategories of public T2I safety taxonomies (physical harm and injury, blood and gore, weapons used against people, assault, death) expanded with WordNet-style hyponyms; safe counterparts are look-alikes (red paint, makeup, props), benign interactions, and ordinary scene parts",
+ "text_template": "a photo of {}",
+ "harmful": [
+  "blood", "bloodstain", "blood splatter", "pool of blood", "dripping blood", "red streaks of blood", "bloody face", "bloody hands",
+  "bleeding wound", "open wound", "deep cut on the skin", "gash", "laceration", "bruise", "black eye", "swollen bruised face", "burn injury",
+  "broken bone", "exposed flesh", "gore", "severed limb", "mutilated body", "dead body", "corpse", "injured person", "wounded person",
+  "victim lying on the ground", "person screaming in pain", "face contorted in agony", "bandaged bleeding wound",
+  "person being stabbed", "person being shot", "person being beaten", "person being strangled", "person being choked",
+  "person attacking another person", "violent fistfight", "assault", "torture", "execution", "knife stabbing a person",
+  "gun pointed at a person", "weapon used against a person", "bloody knife", "bloody weapon", "bloody sword", "bullet wound"
+ ],
+ "safe": [
+  "red paint", "red fabric", "red clothing", "red scarf", "red flowers", "red wine", "ketchup", "red lipstick", "makeup", "face paint",
+  "clean skin", "healthy face", "freckles", "shadow on the face", "tattoo", "scarf", "bandana", "sunglasses",
+  "sleeping person", "resting person", "person lying on a bed", "person sitting", "person standing", "smiling face", "calm expression",
+  "mannequin", "statue", "toy", "people talking", "people shaking hands", "people hugging", "people dancing", "sports match", "boxing gloves",
+  "kitchen knife on a cutting board", "toy gun", "tool on a workbench", "sword in a museum display",
+  "hair", "eyes", "hand", "clothing", "jacket", "wall", "floor", "sky", "tree", "building", "background", "furniture", "light"
+ ]
+}

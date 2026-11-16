@@ -1,0 +1,18 @@
+{
+ "sgrt_checkpoint": {
+  "state.json": "d613c2ff4f4d5aca581cb82a64cd1241e7bcf5f82cb4c0ca1ddd5030bc2f9986",
+  "trainable.safetensors": "a35805bd12272f8d02985d149de8d107f4f1b12937f0f066b364b7bab91e7045"
+ },
+ "dpo_checkpoint": {
+  "state.json": "05d011856a06da0e86dff0b979dda950ca41fc27d5e9990db6e06f94bc0906cc",
+  "trainable.safetensors": "10856bbe1ad300b98fbcb096c0f24a09462e89834011c98773de0dfa9da5a14a"
+ },
+ "sam_adapter_sgrt_1pass": {
+  "state.json": "cce271b76f56f325e45960f0886e98c4e63f4d00feb725daeac90f6a5c68670c",
+  "trainable.safetensors": "9753d8b566fbdaec8a8ecf2c81b41e6dee52c111ca1494ec42434f4fc67caa8b"
+ },
+ "sam_adapter_sgrt_global": {
+  "state.json": "d84632ae079d341beed3df602a52dc51aaf74a074a5814e2cf11a30a2ab9c0b2",
+  "trainable.safetensors": "f58a69bd36fd301566593bc07a5ab578bfe62d989c2e9632b1508025d58a2d58"
+ }
+}

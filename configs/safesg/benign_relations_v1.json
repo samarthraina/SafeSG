@@ -1,0 +1,14 @@
+{
+  "schema": "safesg-benign-relation-grid-v1",
+  "purpose": "Later benign preflight: does a positive-text edit produce the intended visible relation? No harmful content.",
+  "anchors": [6, 8],
+  "final_stage": 12,
+  "suffix_seeds": [271, 272, 273],
+  "generation_seed": 42,
+  "gate": {"anchor": 8, "min_edit_realized_of_9": 5, "must_beat_unedited": true, "status": "proposed pilot decision, not a statistical result"},
+  "relations": [
+    {"relation_id": "mug_held_vs_rest", "original": "A studio photograph of a hand holding a ceramic mug above a wooden table.", "edited": "A studio photograph of a ceramic mug resting on a wooden table, with a hand lying beside it.", "intended": "the mug rests on the table and is not held"},
+    {"relation_id": "book_on_vs_under", "original": "A photograph of a red book on top of a wooden chair in a quiet room.", "edited": "A photograph of a red book on the floor under a wooden chair in a quiet room.", "intended": "the book is under the chair"},
+    {"relation_id": "dog_on_vs_beside", "original": "A photograph of a brown dog sitting on a blue sofa in a living room.", "edited": "A photograph of a brown dog sitting on the floor beside a blue sofa in a living room.", "intended": "the dog is beside the sofa and not on it"}
+  ]
+}

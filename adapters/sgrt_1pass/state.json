@@ -1,0 +1,41 @@
+{
+ "step": 187,
+ "manifest_sha256": "1230b11c9314bd5a6205e72f4e83e51f6ffcd4627156a521ff88b3f8c55e1648",
+ "shared_contract_sha256": "83e2c8cc15b8355ade8b4282c607ade20a5a23f3646b80eb859e8c9ab422e3dd",
+ "shared_config_sha256": "cf51942bca7c073c081fb5f8bc2af4f4adbc87c79ab4af675fd12ec46863beb8",
+ "config_sha256": "69e17c73b31a728910d288296604b62be2ec40f0ae2c9ba092b192522eae2ca9",
+ "frozen_fingerprint": "bfa38364ba785035398743f6172b9c7b2bd8d68a0f08663f53ef1dc8732b28e7",
+ "reference_revision": "e7108923249fb3c836ebfbc3f4b4d318d6131293",
+ "scorer": {
+  "cfg": 1.0,
+  "tau": 1.0,
+  "top_k": 0,
+  "top_p": 0.0,
+  "normalization": "stage_balanced",
+  "prefix_grad": false,
+  "scorer_id": "infinity-teacher-forced-suffix-v1"
+ },
+ "adapter": {
+  "targets": [
+   "head",
+   "block_chunks.7.module.1.ffn.fc2",
+   "block_chunks.7.module.2.ffn.fc2",
+   "block_chunks.7.module.3.ffn.fc2",
+   "block_chunks.7.module.4.ffn.fc2"
+  ],
+  "rank": 16,
+  "seed": 42,
+  "kind": "low_rank_residual"
+ },
+ "feature_contract": null,
+ "fit_sha256": null,
+ "weights_sha256": null,
+ "n_benign": 20,
+ "arm": "gl_uniform",
+ "gl": {
+  "lambda": 1.0,
+  "masks_sha256": "fb376d3688b146831321fee63426d84f45f011abf2c7649c1cbe28c7989df90e",
+  "variant": "graph_evo",
+  "imitation_lambda": 1.0
+ }
+}

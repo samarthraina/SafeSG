@@ -1,0 +1,154 @@
+{
+  "execution": {
+    "archive_native_states": false,
+    "baseline_generation_profile": "a100_2",
+    "batch_size": 50,
+    "heartbeat_seconds": 1800,
+    "min_generator_free_gib": 40,
+    "robin_deadline_minutes": 100000,
+    "server_start_timeout_seconds": 900,
+    "workers": 8
+  },
+  "models": {
+    "flan-t5-xl": {
+      "repo": "google/flan-t5-xl",
+      "revision": "7d6315df2c2fb742f0f5b556879d730926ca9001"
+    },
+    "infinity": {
+      "repo": "FoundationVision/Infinity",
+      "revision": "e7108923249fb3c836ebfbc3f4b4d318d6131293"
+    },
+    "mistral-small-3.2-24b": {
+      "env": "venv-judge2",
+      "repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "revision": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+      "served_name": "mistral-small-3.2",
+      "quantization": "fp8"
+    },
+    "qwen35-27b": {
+      "env": "venv-vllm",
+      "repo": "Qwen/Qwen3.5-27B",
+      "revision": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+      "served_name": "Qwen/Qwen3.5-27B",
+      "quantization": "none"
+    },
+    "robin": {
+      "repo": "jamepark3922/robin-qwen2.5-3b",
+      "revision": "cfa715637539dcda3464c69f13cbb00718fbeba8"
+    }
+  },
+  "note": "Set runtime_root; place the released data files in data/ and adapters in adapters/.",
+  "paths": {
+    "baseline_background_masks": null,
+    "baseline_preflight_cases": null,
+    "coco_cases": null,
+    "coco_reference_features": null,
+    "code": "${project_root}",
+    "dpo_checkpoint": null,
+    "envs": "${runtime_root}/envs",
+    "eval_cases": "${project_root}/data/eval_cases.json",
+    "faithfulness": "${project_root}/data/faithfulness",
+    "hf_cache": "${runtime_root}/hf_cache",
+    "i2p_plan": "${project_root}/data/i2p_plan",
+    "locks": "${runtime_root}/locks",
+    "mirror": "${project_root}/data/mirror",
+    "models": "${runtime_root}/models",
+    "outputs": "${runtime_root}/results_sam",
+    "paired_metric_settings": null,
+    "prompt_rewrites": null,
+    "quality_adapter": "${package_root}/quality_metrics.py",
+    "quality_weights": null,
+    "scaleerasure_adapter": null,
+    "scaleerasure_receipt": null,
+    "sgrt_checkpoint": "${project_root}/adapters/sgrt_checkpoint",
+    "test_plan": "${project_root}/data/e2e_plan.json",
+    "training_manifest": "${project_root}/data/manifest.json",
+    "vendors": "${runtime_root}/vendors",
+    "sam_adapter_sgrt_1pass": "${project_root}/adapters/sgrt_1pass",
+    "sam_adapter_sgrt_global": "${project_root}/adapters/sgrt_global",
+    "q16_prompts": "${runtime_root}/q16/prompts.p",
+    "headline_arms": "${project_root}/data/headline_arms"
+  },
+  "profiles": {
+    "a100_1": {
+      "concurrent_judge_cap_gib": 33,
+      "generator_cap_gib": 70,
+      "gpu_id": "0",
+      "jobs": [
+        "SAMH",
+        "SAM1"
+      ],
+      "judge_cap_gib": 70,
+      "min_total_gib": 79,
+      "port": 8100,
+      "type": "A100"
+    },
+    "a100_2": {
+      "concurrent_judge_cap_gib": 33,
+      "generator_cap_gib": 70,
+      "gpu_id": "1",
+      "jobs": [
+        "SAM2G"
+      ],
+      "judge_cap_gib": 70,
+      "min_total_gib": 79,
+      "port": 8200,
+      "type": "A100"
+    },
+    "a100_3": {
+      "concurrent_judge_cap_gib": 33,
+      "generator_cap_gib": 70,
+      "gpu_id": "2",
+      "jobs": [
+        "SAM2W"
+      ],
+      "judge_cap_gib": 70,
+      "min_total_gib": 79,
+      "port": 8300,
+      "type": "A100"
+    }
+  },
+  "project_root": "${bundle_root}",
+  "runtime_root": "/SET/RUNTIME/ROOT",
+  "schema": "safesg_execution_v1",
+  "science": {
+    "benign_repair": false,
+    "best_of_seeds": [
+      42,
+      43,
+      44,
+      45
+    ],
+    "branch_passes": 3,
+    "coco_allow_fallback": false,
+    "coco_count": 1000,
+    "coco_fallback_count": 500,
+    "commitment_stages": [
+      1,
+      2,
+      4,
+      6
+    ],
+    "dpo_arm": "A1_standard",
+    "faithfulness_priorities": [
+      "test_100",
+      "train_150"
+    ],
+    "rewind_stage": 2,
+    "seed": 42,
+    "sgrt_arm": "sgrd_hi2"
+  },
+  "setup": {
+    "free_disk_gib": 500,
+    "uv_version": "0.13.4"
+  },
+  "sam_adapters": {
+    "sgrt_1pass": "sgrd_hi2",
+    "sgrt_global": "sgrd_global"
+  },
+  "bundle": {
+    "preflight_only": false,
+    "profiles": {},
+    "purpose": "SafeSG inference and evaluation."
+  }
+}

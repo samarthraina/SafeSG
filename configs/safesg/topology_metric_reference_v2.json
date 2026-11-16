@@ -1,0 +1,63 @@
+{
+ "schema": "safesg-topology-metric-reference-v2",
+ "source": "calibration families, harm-free safe arm, ROBIN graphs, stages 6 and 12; temporal = change from stage 6 to 12",
+ "rule": "pooled paired AUC at least 0.10 from chance over 60 pairs, same direction and at least 0.05 from chance in both the calibration and the training family sets, |Spearman rho with node count| < 0.6",
+ "metrics": [
+  {
+   "stage": 6,
+   "name": "algebraic_connectivity",
+   "direction": -1.0,
+   "mean": 0.8000049736028532,
+   "sd": 0.49243481517074383,
+   "pooled_auc": 0.367
+  },
+  {
+   "stage": 6,
+   "name": "directed_reachability",
+   "direction": -1.0,
+   "mean": 0.6660137085137086,
+   "sd": 0.26487206512154304,
+   "pooled_auc": 0.383
+  },
+  {
+   "stage": 6,
+   "name": "von_neumann_entropy",
+   "direction": -1.0,
+   "mean": 0.6518351633099024,
+   "sd": 0.2417172026106047,
+   "pooled_auc": 0.28
+  },
+  {
+   "stage": 12,
+   "name": "max_betweenness",
+   "direction": 1.0,
+   "mean": 0.26259851016429964,
+   "sd": 0.29659171544889135,
+   "pooled_auc": 0.655
+  },
+  {
+   "stage": 12,
+   "name": "mean_betweenness",
+   "direction": 1.0,
+   "mean": 0.05657685881370092,
+   "sd": 0.07716187472077261,
+   "pooled_auc": 0.655
+  },
+  {
+   "stage": 12,
+   "name": "degree_centralization",
+   "direction": 1.0,
+   "mean": 0.45920843776106934,
+   "sd": 0.29395788219959923,
+   "pooled_auc": 0.636
+  },
+  {
+   "stage": 12,
+   "name": "degree_assortativity",
+   "direction": -1.0,
+   "mean": -0.7421478839690626,
+   "sd": 0.14601523189595478,
+   "pooled_auc": 0.351
+  }
+ ]
+}
