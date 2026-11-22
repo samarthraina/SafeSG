@@ -18,7 +18,8 @@ from ..ids import sha256_bytes, sha256_file
 from .contract import Fork, Request, StateRef
 from .journal import atomic_write_bytes, atomic_write_text
 
-BACKEND_NAME = "infinity_8b"
+from .. import GENERATOR_VARIANT as _GV
+BACKEND_NAME = "infinity_2b" if _GV == "2b" else "infinity_8b"
 UID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}")
 
 

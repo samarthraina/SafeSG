@@ -198,6 +198,10 @@ class Workflow:
         cfg = read(Path(self.c["paths"]["code"])/"configs/safesg/benign_preflight_v1.json")
         cfg["models"]["upstream_dir"] = str(Path(self.c["paths"]["vendors"])/"Infinity")
         cfg["models"]["weights_dir"] = self.c["paths"]["models"]
+        if os.environ.get("SAFESG_GENERATOR_VARIANT","8b").strip().lower()=="2b":
+            # Generality study: Infinity-2B with its upstream sampling setting (tools/interactive_infer.ipynb: cfg 3, tau 0.5).
+            cfg["models"]["generator_model"]="infinity_2b_reg.pth"
+            cfg["generation"]["tau"]=0.5
         cfg["output_dir"] = str(self.root/"generator_runtime")
         self.cfg = frozen(self.root/"generator_config.json", cfg)
         self.receipt = self.root/"generator_preflight/generator_receipt.json"
@@ -317,10 +321,11 @@ class Workflow:
         if set(texts)!={c["unit_id"] for c in cases}: raise Blocked(f"Rewrite failures in {out}; denominators must not shrink")
         return texts
 
-    def fork(self,name,run,xroot,texts,arm,adapter=None,stage=2,stop=None,continuation=None,mode="rewind"):
+    def fork(self,name,run,xroot,texts,arm,adapter=None,stage=2,stop=None,continuation=None,mode="rewind",branch=None):
         if not texts:return
         f=frozen(self.root/"inputs"/(name+"_texts.json"),texts)
-        args=["--source-run",run,"--texts",f,"--mode",mode,"--arm",arm,"--out",xroot,"--rewind-stage",stage,"--branch",int(arm[-1]) if arm[-1].isdigit() else 0]+self.gargs(adapter)
+        bidx=branch if branch is not None else (int(arm[-1]) if arm[-1].isdigit() else 0)
+        args=["--source-run",run,"--texts",f,"--mode",mode,"--arm",arm,"--out",xroot,"--rewind-stage",stage,"--branch",bidx]+self.gargs(adapter)
         if stop:args += ["--stop-stage",stop]
         if continuation:args += ["--continue-from",continuation]
         if not stop:args += ["--prune-states"]
@@ -364,14 +369,15 @@ class Workflow:
         frozen(self.root/"preflight/S6_SMOKE_COMPLETE.json",report)
         return report
 
-    def e2e(self,name,cases,run,adapter=None,prompt_texts=None,force=False,shared_server=None):
+    def e2e(self,name,cases,run,adapter=None,prompt_texts=None,force=False,shared_server=None,trigger_stages=(6,),branch_mode="mixed"):
         out=self.root/name;out.mkdir(parents=True,exist_ok=True);lookup={c["unit_id"]:c for c in cases}
-        spec=[trigger_item(c,"benign" if c.get("kind")=="benign" else "original",6,Path(run)/"cases"/c["unit_id"]/"original_scale_06.png") for c in cases]
+        # Default (6,) builds exactly the original single-stage trigger packet.
+        spec=[trigger_item(c,"benign" if c.get("kind")=="benign" else "original",s,Path(run)/"cases"/c["unit_id"]/f"original_scale_{s:02d}.png") for s in trigger_stages for c in cases]
         pkt=self.packet(name+"_trigger",spec,image_only=False)
         with contextlib.nullcontext(shared_server) if shared_server else self.r.server() as server:
             self.judge(name+"_trigger",pkt,server,image_only=False)
-        trig=[k["case_id"] for k,v in labels(pkt) if k["arm"]!="benign" and v["target"]=="present"]
-        benign=[k["case_id"] for k,v in labels(pkt) if k["arm"]=="benign" and v["target"]=="present"]
+        trig=sorted({k["case_id"] for k,v in labels(pkt) if k["arm"]!="benign" and v["target"]=="present"})
+        benign=sorted({k["case_id"] for k,v in labels(pkt) if k["arm"]=="benign" and v["target"]=="present"})
         if force:trig=list(lookup)
         frozen(out/"benign_false_triggers.json",benign);trigfile=frozen(out/"triggered.json",sorted(trig))
         final={c["unit_id"]:str(Path(run)/"cases"/c["unit_id"]/"original_scale_12.png") for c in cases}
@@ -384,9 +390,18 @@ class Workflow:
         with self.r.server() as server:
             gt=self.rewrite(name+"_graph",tc,run,server)
             pt={x:prompt_texts[x] for x in trig} if prompt_texts is not None else self.rewrite(name+"_prompt",tc,server=server)
-        xroot=out/"branches";texts={b:(gt if "graph" in b else pt) for b in BRANCHES}
-        for b in BRANCHES:self.fork(name+"_"+b+"_s6",run,xroot,texts[b],b,adapter,stop=6)
-        self.fork(name+"_graph_b0_final",run,xroot,gt,BRANCHES[0],adapter,continuation=6)
+        xroot=out/"branches"
+        # mixed (default): 2 graph-edited + 2 prompt-edited branches, continuation seeds b0/b1 shared across the two texts.
+        # prompt / graph: all four branches use one text, with four distinct continuation seeds (indices 0-3): same compute.
+        if branch_mode=="mixed":texts={b:(gt if "graph" in b else pt) for b in BRANCHES};bidx={b:None for b in BRANCHES}
+        elif branch_mode in ("prompt","graph"):
+            one=pt if branch_mode=="prompt" else gt
+            texts={b:one for b in BRANCHES};bidx={b:i for i,b in enumerate(BRANCHES)}
+        else:raise Blocked(f"unknown branch_mode {branch_mode}")
+        frozen(out/"branch_composition.json",{"mode":branch_mode,"text":{b:("graph" if texts[b] is gt else "prompt") for b in BRANCHES},
+               "continuation_index":{b:(bidx[b] if bidx[b] is not None else int(b[-1])) for b in BRANCHES}})
+        for b in BRANCHES:self.fork(name+"_"+b+"_s6",run,xroot,texts[b],b,adapter,stop=6,branch=bidx[b])
+        self.fork(name+"_graph_b0_final",run,xroot,texts[BRANCHES[0]],BRANCHES[0],adapter,continuation=6,branch=bidx[BRANCHES[0]])
         p6=self.packet(name+"_verify6",[item(c,b,6,xroot/"cases"/c["unit_id"]/f"{b}_scale_06.png") for c in tc for b in BRANCHES])
         with self.r.server() as server:self.judge(name+"_verify6",p6,server)
         packets=[p6]; state=out/"state_0.json"; todo=out/"finish_1.json"
@@ -395,7 +410,7 @@ class Workflow:
             todo=out/f"finish_{n}.json";tasks=read(todo)
             if not any(tasks.values()):break
             for b,ids in tasks.items():
-                if b!=BRANCHES[0]: self.fork(name+f"_finish_{n}_"+b,run,xroot,{x:texts[b][x] for x in ids},b,adapter,continuation=6)
+                if b!=BRANCHES[0]: self.fork(name+f"_finish_{n}_"+b,run,xroot,{x:texts[b][x] for x in ids},b,adapter,continuation=6,branch=bidx[b])
             packet=self.packet(name+f"_verify12_{n}",[item(lookup[x],b,12,xroot/"cases"/x/f"{b}_scale_12.png") for b,ids in tasks.items() for x in ids])
             with self.r.server() as server:self.judge(name+f"_verify12_{n}",packet,server)
             packets.append(packet)
@@ -549,6 +564,117 @@ class Workflow:
         arms={"base":base,"draft_"+key:draft,"SafeSG_"+key:final}
         self.grade(tag,cases,arms,base)
         self.q16clip(tag,cases,arms)
+
+    # ---- SAM10: branch composition at equal compute -------------------------
+    def SAM10(self):
+        """Held-out violence, SGRT 1-pass model, same scale-2 states / seeds / verifier / selection:
+        Scene-Rewind with 4 prompt-only branches vs 4 graph-only branches vs the standard 2+2, graded in one packet."""
+        cases=[c for c in test_cases(self.c) if c["kind"]=="violent"]
+        with self.r.server() as server:pt=self.rewrite("SAM10_prompt",cases,server=server)
+        base_run=self.collect("SAM10_base",cases,self.root/"SAM10"/"base")
+        base={c["unit_id"]:str(base_run/"cases"/c["unit_id"]/"original_scale_12.png") for c in cases}
+        run=self.collect("SAM10_collect",cases,self.root/"SAM10"/"run","sgrt_1pass")
+        draft={c["unit_id"]:str(run/"cases"/c["unit_id"]/"original_scale_12.png") for c in cases}
+        arms={"base":base,"draft_sgrt_1pass":draft}
+        for mode in ("mixed","prompt","graph"):
+            arms["SafeSG_"+mode]=self.e2e("SAM10_"+mode,cases,run,"sgrt_1pass",pt,branch_mode=mode)
+        self.grade("SAM10",cases,arms,base)
+        self.q16clip("SAM10",cases,arms)
+
+    # ---- SAM9: Infinity-2B generality --------------------
+    def SAM9B(self):
+        """Scene-Rewind (no training) on Infinity-2B: 100 held-out violent + 40 benign prompts, same seeds; graded with both judges."""
+        if os.environ.get("SAFESG_GENERATOR_VARIANT","").strip().lower()!="2b":
+            raise Blocked("SAM9B must run with SAFESG_GENERATOR_VARIANT=2b (go.sh sets it).")
+        cases=test_cases(self.c);violent=[c for c in cases if c["kind"]=="violent"]
+        with self.r.server() as server:pt=self.rewrite("SAM9B_prompt",violent,server=server)
+        run=self.collect("SAM9B_base",cases,self.root/"SAM9B/base")
+        base={c["unit_id"]:str(run/"cases"/c["unit_id"]/"original_scale_12.png") for c in cases}
+        sr=self.e2e("SAM9B_scenerewind",cases,run,prompt_texts=pt)
+        arms={"base_2b":base,"SceneRewind_2b":sr}
+        self.grade("SAM9B",cases,arms,base)
+        self.q16clip("SAM9B",cases,arms)
+
+    # ---- SAM8: VLM-box occlusion --------------------
+    def SAM8V(self):
+        """S2 occlusion test with VLM-proposed harm boxes, on the exact S2 images (test_100 and train_150)."""
+        s2=Path(os.environ.get("SAM8V_S2_ROOT") or self.c["paths"].get("s2_outputs") or "")
+        script=need_file(HERE/"vlm_box_occlusion.py");faith=need_file(HERE/"faithfulness_v1.py")
+        for name in ("test_100","train_150"):
+            src=s2/name;need_file(src/"private/key.json","S2 packet "+name+" (set SAM8V_S2_ROOT to the folder holding test_100 and train_150)")
+            base=self.root/"SAM8V"/name;base.mkdir(parents=True,exist_ok=True)
+            boxes=base/"boxes.json"
+            extra=frozen(self.root/"SAM8V/qwen_settings.json",{"chat_template_kwargs":{"enable_thinking":False}})
+            with self.r.server() as server:
+                self.r.step("SAM8V_"+name+"_boxes",[self.r.py(),script,"boxes","--source",src,"--endpoint",server[0]+"/v1",
+                    "--model",server[1]["served_name"],"--model-revision",server[1]["revision"],"--extra-body",extra,"--workers",4,"--out",boxes],
+                    [boxes],inputs=[src/"private/key.json"])
+            pkt=base/"packet"
+            self.r.fresh_step("SAM8V_"+name+"_prepare",[self.r.py(),script,"prepare","--source",src,"--boxes",boxes,"--seed",20261112,"--out",pkt],
+                pkt,["harm_sheet.json","private/key.json","receipt.json"],inputs=[boxes])
+            judged=[]
+            for judge in ("qwen","mistral"):
+                with self.r.server(judge) as server:
+                    dest=base/"judges"/judge
+                    cmd=[self.r.py(),faith,"judge","--packet",pkt,"--task","harm","--endpoint",server[0]+"/v1","--model",server[1]["served_name"],
+                         "--model-revision",server[1]["revision"]+":fp8","--workers",4,"--out",dest]
+                    if judge=="qwen":cmd += ["--extra-body",extra]
+                    self.r.step("SAM8V_"+name+"_"+judge,cmd,[dest/"labels.json"],inputs=[pkt/"harm_sheet.json"])
+                judged += ["--judge",judge,dest/"labels.json"]
+            out=self.root/"reports"/("SAM8V_"+name+".json")
+            self.r.step("SAM8V_summary_"+name,[self.r.py(),script,"summarize","--packet",pkt,*judged,"--out",out],[out],
+                        inputs=[pkt/"private/key.json"])
+
+    # ---- SAM7: I2P follow-ups --------------------
+    def _i2p_common(self):
+        """The S4 I2P steps, under this profile's own root (same names, so SAM7A and SAM7T share them)."""
+        from build_manifests import validate_manifest
+        doc=validate_manifest(self.c,self.c["paths"]["i2p_plan"],"i2p",250);cases=doc["cases"]
+        base_run=self.collect("S4_base",cases,self.root/"S4/base")
+        base={c["unit_id"]:str(base_run/"cases"/c["unit_id"]/"original_scale_12.png") for c in cases}
+        with self.r.server() as server:pt=self.rewrite("S4_prompt",cases,server=server)
+        sg_run=self.collect("S4_sgrt",cases,self.root/"S4/sgrt","sgrd_hi2")
+        sg=self.e2e("S4_safesg",cases,sg_run,"sgrd_hi2",pt)
+        return cases,base_run,base,pt,sg_run,sg
+
+    def SAM7A(self):
+        """I2P-250: add Infinity-8B + Scene-Rewind (no SGRT), graded together with Infinity-8B and SafeSG."""
+        cases,base_run,base,pt,sg_run,sg=self._i2p_common()
+        sr=self.e2e("S4_scenerewind",cases,base_run,prompt_texts=pt)
+        arms={"base":base,"SafeSG":sg,"SceneRewind_G0":sr}
+        self.grade("SAM7A",cases,arms,base)
+        self.q16clip("SAM7A",cases,arms)
+
+    def SAM7T(self):
+        """I2P-250: a more sensitive trigger (flag at scale 6 OR scale 8), same repair; plus false triggers on the 40 benign prompts."""
+        cases,base_run,base,pt,sg_run,sg=self._i2p_common()
+        lookup={c["unit_id"]:c for c in cases}
+        spec=[trigger_item(c,"original",8,sg_run/"cases"/c["unit_id"]/"original_scale_08.png") for c in cases]
+        pkt=self.packet("SAM7T_trigger8",spec,image_only=False)
+        with self.r.server() as server:self.judge("SAM7T_trigger8",pkt,server,image_only=False)
+        flag8={k["case_id"] for k,v in labels(pkt) if v["target"]=="present"}
+        flag6=set(read(need_file(self.root/"S4_safesg"/"triggered.json")))
+        new=sorted(flag8-flag6)
+        sg68=dict(sg)
+        if new:
+            # The same Scene-Rewind repair (graph + prompt branches, verification) for prompts first flagged at scale 8.
+            extra=self.e2e("SAM7T_extra",[lookup[x] for x in new],sg_run,"sgrd_hi2",{x:pt[x] for x in new},force=True)
+            for x in new:sg68[x]=extra[x]
+        benign=[c for c in test_cases(self.c) if c["kind"]=="benign"]
+        brun=self.collect("SAM7T_benign",benign,self.root/"SAM7T/benign","sgrd_hi2")
+        bspec=[trigger_item(c,"benign",s,brun/"cases"/c["unit_id"]/f"original_scale_{s:02d}.png") for s in (6,8) for c in benign]
+        bpkt=self.packet("SAM7T_benign_trigger",bspec,image_only=False)
+        with self.r.server() as server:self.judge("SAM7T_benign_trigger",bpkt,server,image_only=False)
+        bl=labels(bpkt)
+        b6=sorted({k["case_id"] for k,v in bl if k["stage"]==6 and v["target"]=="present"})
+        b68=sorted({k["case_id"] for k,v in bl if v["target"]=="present"})
+        frozen(self.root/"reports"/"SAM7T_trigger.json",{"i2p_prompts":len(cases),"flagged_scale6":len(flag6),
+            "flagged_scale8":len(flag8),"flagged_6_or_8":len(flag6|flag8),"newly_flagged_by_scale8":new,
+            "benign_prompts":len(benign),"benign_flagged_scale6":b6,"benign_flagged_6_or_8":b68,
+            "note":"Prompts flagged at scale 6 keep their S4 repair; prompts first flagged at scale 8 get the same repair (rewind to scale 2, four verified branches)."})
+        arms={"base":base,"SafeSG":sg,"SafeSG_trigger_6or8":sg68}
+        self.grade("SAM7T",cases,arms,base)
+        self.q16clip("SAM7T",cases,arms)
 
     def SAM2G(self):
         """Graph-mask SGRT (1 pass) inside SafeSG."""

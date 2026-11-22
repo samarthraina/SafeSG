@@ -11,7 +11,7 @@ import sys
 from common import HERE, Blocked, Run, config, read, need_file, sha
 from workflows import Workflow, test_cases, baseline_preflight_cases, scaleerasure_inputs
 
-JOBS = ("S1", "S2", "S4", "S6", "COCO", "baselines", "baseline_judging", "quality", "SAMH", "SAM1", "SAM2G", "SAM2W")
+JOBS = ("S1", "S2", "S4", "S6", "COCO", "baselines", "baseline_judging", "quality", "SAMH", "SAM1", "SAM2G", "SAM2W", "SAM7A", "SAM7T", "SAM8V", "SAM9B", "SAM10")
 
 def validate(c, profile, jobs, installed=False, baseline_preflight=False):
     """Read-only readiness report. Does not allocate CUDA memory or contact a service."""
@@ -40,9 +40,9 @@ def validate(c, profile, jobs, installed=False, baseline_preflight=False):
     for file in ("safesg_generator_preflight.py","safesg_scale_collect.py","safesg_x_search.py","safesg_dpo_eval.py"):
         check(lambda f=file:need_file(code/"scripts"/f))
     adapters=[]
-    if set(jobs)&{"S1","S4","COCO"}:adapters.append("sgrt_checkpoint")
+    if set(jobs)&{"S1","S4","COCO","SAM7A","SAM7T"}:adapters.append("sgrt_checkpoint")
     if "COCO" in jobs:adapters.append("dpo_checkpoint")
-    if set(jobs)&{"SAM1","SAM2G","SAM2W"}:
+    if set(jobs)&{"SAM1","SAM2G","SAM2W","SAM10"}:
         for key in c.get("sam_adapters",{}):
             def sam_adapter(k=key):
                 pins=read(HERE/"provenance/adapters.json")["sam_adapter_"+k]
@@ -50,7 +50,7 @@ def validate(c, profile, jobs, installed=False, baseline_preflight=False):
                     if sha(need_file(Path(paths["sam_adapter_"+k])/file,k))!=expected:
                         raise Blocked(f"{k}/{file} differs from the saved checkpoint.")
             check(sam_adapter)
-    if set(jobs)&{"SAMH","SAM1","SAM2G","SAM2W"}:
+    if set(jobs)&{"SAMH","SAM1","SAM2G","SAM2W","SAM7A","SAM7T","SAM9B","SAM10"}:
         check(lambda:test_cases(c))
         check(lambda:need_file(HERE/"q16_clip_score.py"))
         check(lambda:need_file(Path(paths["code"])/"scripts/sam_targeted_edit.py"))
@@ -78,12 +78,29 @@ def validate(c, profile, jobs, installed=False, baseline_preflight=False):
             if not ids.issubset(d) or any(not isinstance(d[k],str) or not d[k].strip() for k in ids):
                 raise Blocked("Frozen prompt rewrites do not cover all 100 test cases.")
         check(rewrites)
-    for job,path,count in (("S4","i2p_plan",250),("COCO","coco_cases",1000)):
+    for job,path,count in (("S4","i2p_plan",250),("SAM7A","i2p_plan",250),("SAM7T","i2p_plan",250),("COCO","coco_cases",1000)):
         if job in jobs:
             def manifest(path=path,count=count):
                 from build_manifests import validate_manifest
                 validate_manifest(c,paths[path],"i2p" if path=="i2p_plan" else "coco",count)
             check(manifest)
+    if "SAM9B" in jobs:
+        import os as _os
+        def variant_2b():
+            if _os.environ.get("SAFESG_GENERATOR_VARIANT","").strip().lower()!="2b":
+                raise Blocked("SAM9B needs SAFESG_GENERATOR_VARIANT=2b (go.sh exports it).")
+        check(variant_2b)
+        if installed:
+            for f in ("infinity_2b_reg.pth","infinity_vae_d32reg.pth"):
+                check(lambda f=f:need_file(Path(paths["models"])/"infinity"/f,"Infinity-2B file (run: bash go.sh fetch2b)"))
+    if "SAM8V" in jobs:
+        import os as _os
+        def s2_packets():
+            root=Path(_os.environ.get("SAM8V_S2_ROOT") or paths.get("s2_outputs") or "/SET/SAM8V_S2_ROOT")
+            for name in ("test_100","train_150"):
+                need_file(root/name/"private/key.json","S2 packet "+name+" (set SAM8V_S2_ROOT)")
+            need_file(HERE/"vlm_box_occlusion.py");need_file(HERE/"faithfulness_v1.py")
+        check(s2_packets)
     if "S2" in jobs:
         for rel in ("faithfulness.py","training_priority_v1/train_150/harm_sheet.json","training_priority_v1/train_150/damage_sheet.json","training_priority_v1/train_150/private/key.json"):
             check(lambda rel=rel:need_file(Path(paths["faithfulness"])/rel))
@@ -178,7 +195,8 @@ def main():
                 if a.baseline_preflight:w.baseline_preflight()
                 else:w.preflight()
                 run.current="preflight_complete";run.status();return
-            if set(jobs)-{"baselines","baseline_judging"}:
+            # SAM8V only judges existing images (no generation), so the generator preflight is not required.
+            if set(jobs)-{"baselines","baseline_judging","SAM8V"}:
                 require_preflight(run,"PREFLIGHT_COMPLETE.json","five-prompt preflight")
             if "baselines" in jobs:
                 require_preflight(run,"BASELINE_PREFLIGHT_COMPLETE.json","five-prompt S3 preflight")

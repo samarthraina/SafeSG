@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SAM run.  Usage:  bash go.sh config|setup|prefetch|preflight|run|status
+# SAM run.  Usage:  bash go.sh config|setup|prefetch|fetch2b|preflight|run|status
 #   config     write run_config.yaml (paths, GPU type/size, job layout)
 #              optional: SAM_GPUS="2,3" (physical GPU ids to use)  SAM_LAYOUT="SAM1;SAM2G" (jobs per GPU, ';'-separated)
 #   setup      fresh host only: recorded environments + pinned models (~150 GB), then prefetch
@@ -55,6 +55,11 @@ json.dump(c, open(f"{b}/run_config.yaml", "w"), indent=2)
 print("layout:", {k: v["jobs"] for k, v in c["profiles"].items()})
 EOF
   for p in $(profiles); do python3 -B "$RP/runner.py" check --config "$CFG" --profile "$p"; done ;;
+fetch2b)
+  # Optional generality study: Infinity-2B checkpoint and its VAE at the pinned revision.
+  # Run jobs on the 2B with: SAFESG_GENERATOR_VARIANT=2b bash go.sh preflight|run   (job SAM9B)
+  mkdir -p "$RT/models/infinity"
+  HF_HOME="$RT/hf_cache" "$RT/envs/venv-gen/bin/python" "$RP/fetch_infinity_2b.py" "$RT/models/infinity" ;;
 setup)
   bash "$RP/setup.sh" --config "$CFG" --profile a100_1 --execute
   bash "$0" prefetch ;;

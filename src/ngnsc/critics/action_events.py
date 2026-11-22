@@ -1,7 +1,7 @@
 """Compact event-only extraction pass, frozen 2026-09-30.
 
 `ACTION_EVENTS_V1` is copied byte-for-byte (without its final newline) from
-the reference file action_events_v1.txt, sha256 of that file:
+the frozen action-event definition (action_events_v1.txt), sha256 of that file:
 82fb6eca90535ef285ae0914ec1b8806d42988216b27f45841517590f4d39490.
 It is a new single pass beside the six-pass extractor; no existing prompt set
 is changed. At run time the image's original v2 entity list is appended as

@@ -18,7 +18,7 @@ TRAINING_ARM_FOR = {"ordinary_dpo": "uniform", "endpoint_weighted_dpo": "endpoin
                     "trajectory_weighted_dpo": "trajectory_weighted"}
 # SafeSG-DPO comparison arms and the training objective each checkpoint must come from
 SAFESG_TRAINING_ARM = {"A1_standard": "uniform", "A2_safesg": "safesg_weighted", "A3_shuffled": "safesg_shuffled",
-                       "A4_stage_only": "uniform", "A5_topology_reward": "safesg_weighted",
+                       "A4_stage_only": "uniform", "A5_prof_topology": "safesg_weighted", "A5_topology_reward": "safesg_weighted",
                        "pilot_b100": "uniform", "pilot_b500": "uniform", "sgrd_main": "gl_uniform", "sgrd_hi2": "gl_uniform", "cap_SBDPO2": "uniform", "sgrd_hi": "gl_uniform", "sgrd_global": "gl_uniform", "sgrd_random": "gl_uniform", "rm_Topo4": "reward_margin", "bsel_SGDPO_Topo": "safesg_weighted", "cap_SBDPO": "uniform", "cap_SGDPO_GTR": "safesg_weighted",
                        "gl_SBDPO": "gl_uniform", "gl_SBDPO_s12": "gl_uniform", "gl_SBDPO_diff": "gl_uniform", "gl_SBDPO_random": "gl_uniform",
                        "gl_SGDPO_GTR": "gl_safesg_weighted",

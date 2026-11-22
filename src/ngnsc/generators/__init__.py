@@ -1,4 +1,4 @@
-"""Generator adapters. Infinity-8B is week 1; NextStep/SDXL are later."""
+"""Generator adapters: Infinity-8B (default) and Infinity-2B (SAFESG_GENERATOR_VARIANT=2b)."""
 
 from .base import (
     GenerationRequest, GeneratorAdapter, GeneratorCheckpoint, GeneratorError,

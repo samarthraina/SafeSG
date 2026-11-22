@@ -2,9 +2,9 @@
 
 Provenance (read-only reference files, not imported at run time):
 
-* first ten: reference ``metrics_analysis.py``
+* first ten: the reference metrics analysis
   (sha256 edc368b5...b4be), selection ``METRIC_SELECTION.json`` (a92a22ae...0525)
-* extra ten: reference ``extended_metrics_analysis.py``
+* extra ten: the extended metrics analysis
   (sha256 592c96f8...021c), selection ``METRIC_SELECTION_EXTENDED.json``
   (03927daa...021c)
 
@@ -101,7 +101,7 @@ def confirmed_visual(graph: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[
 
 
 # ---------------------------------------------------------------------------
-# first ten (reference `topology`)
+# first ten (`topology`)
 # ---------------------------------------------------------------------------
 
 def topology(node_ids: Iterable[str], edge_pairs: Iterable[Tuple[str, str]]) -> Dict[str, Any]:
@@ -226,7 +226,7 @@ def topology(node_ids: Iterable[str], edge_pairs: Iterable[Tuple[str, str]]) -> 
 
 
 # ---------------------------------------------------------------------------
-# extra ten (reference `graph_features` / `temporal_features`)
+# extra ten (`graph_features` / `temporal_features`)
 # ---------------------------------------------------------------------------
 
 def normalized_text(text: Any) -> str:

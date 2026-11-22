@@ -80,7 +80,7 @@ class RunConfig:
         problems: List[str] = []
         if self.models.batch_size != 1:
             problems.append(
-                f"batch_size {self.models.batch_size}: week 1 fixes batch size 1"
+                f"batch_size {self.models.batch_size}: the pipeline fixes batch size 1"
             )
         if self.models.dtype not in ("bfloat16", "float16", "float32"):
             problems.append(f"unknown dtype {self.models.dtype!r}")

@@ -53,7 +53,7 @@
     "locks": "${runtime_root}/locks",
     "mirror": "${project_root}/data/mirror",
     "models": "${runtime_root}/models",
-    "outputs": "${runtime_root}/results_sam",
+    "outputs": "${runtime_root}/results",
     "paired_metric_settings": null,
     "prompt_rewrites": null,
     "quality_adapter": "${package_root}/quality_metrics.py",
