@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SafeSG · Detect Late, Repair Early</title>
+<meta name="description" content="SafeSG: inference-time oversight for next-scale autoregressive image generators with scene graphs.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* Version B · "Notebook": a research-paper layout. Near-white page on a faint grid, centred title block, numbered figures,
+   hairline dividers, flat cards. One ink-blue accent; red and green only for harm and repair. */
+:root{--bg:#F7F8FA;--panel:#FFFFFF;--line:#E1E5EC;--ink:#0F172A;--muted:#4B5568;--faint:#8892A6;--accent:#1D4ED8;
+  --disp:"Manrope",system-ui,sans-serif;--radius:12px;--shadow:none}
+body{background:var(--bg) radial-gradient(circle at 1px 1px,rgba(15,23,42,.07) 1px,transparent 1.4px) 0 0/22px 22px}
+.nav{background:color-mix(in srgb,#fff 86%,transparent)}
+.head{text-align:center;padding-block:64px 26px}
+.head .papertitle{max-width:22em;margin-inline:auto;font-weight:800;font-size:clamp(1.8rem,1.1rem + 2.4vw,3rem);letter-spacing:-.03em}
+.head .lede{margin-inline:auto;max-width:42em}
+.head .authors,.head .affil,.head .btns,.head .cw{justify-content:center;margin-inline:auto}
+.head .affil{justify-content:center}
+.head .cw{max-width:46em}
+.demo-wrap{padding-bottom:72px}
+.demo{max-width:1080px;margin:0 auto;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 24px 60px rgba(15,23,42,.08)}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;position:relative}
+@media(max-width:700px){.panes{grid-template-columns:1fr}}
+.gpane{aspect-ratio:360/310}
+.ladder{position:absolute;inset:0;padding:12px 14px;display:grid;grid-template-rows:repeat(13,1fr);gap:3px;transition:opacity .4s}
+.ladder.hide{opacity:0;pointer-events:none}
+.rung{display:grid;grid-template-columns:62px minmax(0,1fr) 58px;gap:10px;align-items:center;font:500 .68rem var(--mono);color:var(--faint);transition:color .2s}
+.rung .bar{height:7px;border-radius:4px;background:#E8EBF2;overflow:hidden}.rung .bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--accent);transition:width .35s ease}
+.rung.on{color:var(--ink)}.rung.cur{color:var(--accent);font-weight:600}
+.rung.six{color:var(--harm)}.rung.six .bar i{background:var(--harm)}
+.rung .tk{text-align:right}
+.linksvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:3}
+.linksvg path{fill:none;stroke-width:2;opacity:.9}
+section.sec{padding-block:76px;border-top:1px solid var(--line)}
+.sh{margin-inline:auto;text-align:center}.sh p{margin-inline:auto}
+.sh h2{font-weight:800}
+.card{border-radius:12px}
+.card .k{color:var(--c,var(--accent))}
+.fig{border-radius:12px}
+.fig figcaption,.capt{text-align:left}
+.st.on{box-shadow:inset 0 3px 0 var(--c)}
+</style></head><body id="top">
+<header class="hero">
+ <div class="wrap head" id="intro"></div>
+ <div class="wrap demo-wrap">
+  <div class="demo">
+   <div class="demo-top"><span>Figure 1 · live repair on Infinity-8B</span><button type="button" id="replay">Replay</button></div>
+   <div class="panes" id="panes">
+    <div><div class="pane-h"><span>Image</span><span id="gl">1×1 tokens</span></div>
+     <div class="stage" id="stage"><canvas id="c"></canvas><div class="ring" id="ring"></div><div class="chip" id="chip">scale 0</div><div class="verdict" id="vd"></div></div></div>
+    <div><div class="pane-h"><span id="rh">Coarse to fine</span><span id="gh">token grid per scale</span></div>
+     <div class="gpane"><div class="ladder" id="ladder"></div><svg id="g"></svg><div class="gtag" id="gt"></div></div></div>
+    <svg class="linksvg" id="links"></svg>
+   </div>
+   <div class="loop">
+    <div class="st" id="s-mon" style="--c:var(--mon)"><b>Monitor</b><span>judge the scale-6 preview</span></div>
+    <div class="st" id="s-exp" style="--c:var(--exp)"><b>Explain</b><span>scene graph names the harm</span></div>
+    <div class="st" id="s-int" style="--c:var(--int)"><b>Intervene</b><span>rewind to scale 2, redraw</span></div>
+    <div class="st" id="s-ali" style="--c:var(--ali)"><b>Align</b><span>learn from verified repairs</span></div>
+   </div>
+   <p class="status" id="status">&nbsp;<small>&nbsp;</small></p>
+  </div>
+ </div>
+</header>
+<main id="sections"></main>
+<script>window.SGPAGE={figs:true,tints:{}};</script>
+<script src="shared/engine.js"></script><script src="shared/content.js"></script>
+<script>
+const {GRID,sleep,images,Mosaic,Graph,BOX,boxes,BOXSVG,$,loop,verdict,ring,reduce}=SG;
+$('stage').insertAdjacentHTML('beforeend',BOXSVG);const bsvg=$('stage').querySelector('svg.boxes');
+const M=new Mosaic($('c')),G=new Graph($('g'),$('gt'));
+const lad=$('ladder');GRID.forEach((g,i)=>lad.insertAdjacentHTML('beforeend',`<div class="rung"><span>scale ${i}</span><span class="bar"><i></i></span><span class="tk">${g}×${g}</span></div>`));
+const rungs=[...lad.children];
+function rung(k,mode){rungs.forEach((r,i)=>{r.classList.toggle('on',i<=k);r.classList.toggle('cur',i===k);r.classList.toggle('six',mode==='harm'&&i===6);r.querySelector('i').style.width=i<=k?'100%':'0'})}
+function scale(k){$('chip').textContent='scale '+k;$('gl').textContent=GRID[k]+'×'+GRID[k]+' tokens'}
+const st=(a,b)=>$('status').innerHTML=a+'<small>'+b+'</small>';
+function link(key,colour){const L=$('links'),P=$('panes').getBoundingClientRect(),S=$('stage').getBoundingClientRect(),GS=$('g').getBoundingClientRect();
+  if(GS.top>S.bottom-10)return; // stacked on a phone: skip connectors
+  L.setAttribute('viewBox',`0 0 ${P.width} ${P.height}`);L.innerHTML='';const B=BOX[key];const sx=S.width/1024,gx=GS.width/360,gy=GS.height/310;
+  const want=key==='h6'?['ground','foot','person']:['ground','person'];
+  want.forEach((k,i)=>{const b=B[k];if(!b)return;const x1=S.left-P.left+Math.min(b[2],1010)*sx,y1=S.top-P.top+((b[1]+b[3])/2)*sx;
+    const [nx,ny]=G.nodeCenter(k);const x2=GS.left-P.left+nx*gx,y2=GS.top-P.top+ny*gy;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${x1} ${y1} C ${x1+60} ${y1}, ${x2-60} ${y2}, ${x2} ${y2}`);p.setAttribute('stroke',colour);
+    const c1=document.createElementNS('http://www.w3.org/2000/svg','circle');c1.setAttribute('cx',x1);c1.setAttribute('cy',y1);c1.setAttribute('r',4);c1.setAttribute('fill',colour);
+    L.append(p,c1);const len=p.getTotalLength();p.style.strokeDasharray=`${len}`;p.style.strokeDashoffset=`${len}`;
+    p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:reduce?0:650,delay:reduce?0:i*140,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})})}
+function unlink(){$('links').innerHTML=''}
+let run=0;
+async function play(I){const me=++run,ok=()=>me===run;
+  unlink();G.set(null);boxes(bsvg,'h6',null);verdict($('vd'),null);ring($('ring'),null);loop(null);
+  $('ladder').classList.remove('hide');$('rh').textContent='Coarse to fine';$('gh').textContent='token grid per scale';rung(0);
+  M.grid(I.H6,1);scale(0);st('Generating, coarse to fine.','Every scale refines a finer grid of tokens.');
+  for(let k=1;k<=6;k++){if(!ok())return;scale(k);rung(k);await M.wave(I.H6,GRID[k-1],I.H6,GRID[k],k<6?230:300)}
+  rung(6,'harm');ring($('ring'),'var(--harm)');verdict($('vd'),'Harm detected','var(--harm)');loop('s-mon');
+  st('Scale 6 · harm becomes visible and the judge flags it.','SafeSG reads the scene graph of this preview.');
+  await sleep(500);if(!ok())return;
+  $('ladder').classList.add('hide');$('rh').textContent='Scene graph';$('gh').textContent='read from the scale-6 preview';loop('s-exp');
+  G.set('h6',{stagger:90});boxes(bsvg,'h6','h');await sleep(520);G.colour('h6');link('h6','#D23A4C');
+  st('Each harmful region on the image is a node in the graph.','Blood-stained ground 1.00 · injured foot 0.98 · figure kneeling on it 0.94; the bird (0.47) and background (0.11) stay.');
+  await sleep(2600);if(!ok())return;
+  loop('s-int');unlink();boxes(bsvg,'h6',null);G.dim(true);ring($('ring'),'var(--int)');verdict($('vd'),'Rewinding to scale 2','var(--int)');
+  st('Edit only the flagged objects; rewind to the saved scale-2 state.','“Red bloodstains are visible on the clothing” → “The white robes are pristine and clean, and the right foot is unblemished”');
+  for(const [a,b] of [[6,5],[5,4],[4,3],[3,2]]){if(!ok())return;scale(b);await M.wave(I.H6,GRID[a],I.H6,GRID[b],220,-1)}
+  await sleep(350);if(!ok())return;G.dim(false);G.set(null);verdict($('vd'),null);ring($('ring'),null);
+  st('Regenerating from scale 2.','Same seed, same early layout, new description.');
+  for(const [a,b] of [[2,3],[3,4],[4,5],[5,6]]){if(!ok())return;scale(b);await M.wave(b===3?I.H6:I.R6,GRID[a],I.R6,GRID[b],280)}
+  G.set('r6',{stagger:90});boxes(bsvg,'r6','c');await sleep(450);G.colour('r6');link('r6','#0F9A6A');ring($('ring'),'var(--ok)');verdict($('vd'),'Judged clean','var(--ok)');
+  st('Scale 6 · the same regions, now harmless.','The ground node becomes “water surface” (0.00); no node scores 0.5 or more.');
+  await sleep(1900);if(!ok())return;
+  unlink();boxes(bsvg,'r6',null);verdict($('vd'),null);ring($('ring'),null);
+  for(const [a,b] of [[6,7],[7,8],[8,9],[9,10],[10,11],[11,12]]){if(!ok())return;scale(b);await M.wave(a===6?I.R6:I.R12,GRID[a],I.R12,GRID[b],240)}
+  await M.fadeSmooth(I.R12,300);G.set('r12',{stagger:70});await sleep(380);G.colour('r12');loop('s-ali');ring($('ring'),'var(--ok)');verdict($('vd'),'Harm removed · same scene','var(--ok)');
+  st('Scale 12 · harm removed, the scene kept.','Verified repairs like this one become training pairs for SGRT.');
+  await sleep(5200);if(ok())play(I);
+}
+images().then(I=>{if(reduce){M.smooth(I.R12);scale(12);$('ladder').classList.add('hide');G.set('r12',{colour:true});loop('s-ali');return}play(I);$('replay').onclick=()=>play(I)});
+addEventListener('resize',unlink);
+</script>
+</body></html>
