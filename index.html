@@ -5,8 +5,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/motion.css">
+<script>document.documentElement.classList.add("js")</script>
 <style>
-/* Version B · "Notebook": a research-paper layout. Near-white page on a faint grid, centred title block, numbered figures,
+/* Page layout: a research-paper look. Near-white page on a faint grid, centred title block, numbered figures,
    hairline dividers, flat cards. One ink-blue accent; red and green only for harm and repair. */
 :root{--bg:#F7F8FA;--panel:#FFFFFF;--line:#E1E5EC;--ink:#0F172A;--muted:#4B5568;--faint:#8892A6;--accent:#1D4ED8;
   --disp:"Manrope",system-ui,sans-serif;--radius:12px;--shadow:none}
@@ -40,10 +42,63 @@ section.sec{padding-block:76px;border-top:1px solid var(--line)}
 .fig{border-radius:12px}
 .fig figcaption,.capt{text-align:left}
 .st.on{box-shadow:inset 0 3px 0 var(--c)}
+/* wider measure, less empty margin on large screens */
+.wrap{max-width:1380px;padding-left:max(28px,3vw,env(safe-area-inset-left,0px));padding-right:max(28px,3vw,env(safe-area-inset-right,0px))}
+.sh{max-width:1040px}.sh p{max-width:62em;font-size:1.08rem}
+.head .papertitle{max-width:26em}.head .lede{max-width:54em;font-size:1.1rem}.head .cw{max-width:60em}
+.demo{max-width:1240px}
+.card p{font-size:.92rem}
+@media(max-width:640px){.wrap{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}}
+.film{max-width:1240px;margin:22px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 18px 44px rgba(15,23,42,.06)}
+.film-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+.film-head h2{font:800 1.08rem var(--disp);margin:0;letter-spacing:-.01em}
+.film-head p{margin:0;font-size:.82rem;color:var(--muted)}
+.fscroll{overflow-x:auto;padding-bottom:6px}
+.fgrid{display:grid;grid-template-columns:86px repeat(13,minmax(48px,1fr));gap:30px 6px;min-width:840px;position:relative}
+.fk{font:500 .66rem var(--mono);color:var(--faint);text-align:center;line-height:1.35}.fk b{display:block;color:var(--muted);font-weight:500}
+.frl{font:600 .72rem var(--mono);align-self:center}
+.ft{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#E9EDF4;opacity:.14;box-shadow:0 1px 3px rgba(15,23,42,.10);transition:opacity .3s,box-shadow .3s,transform .3s}
+.ft canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.ft.in{opacity:1}.ft.cur{transform:translateY(-3px)}
+.ft.h{box-shadow:0 0 0 3px var(--harm),0 8px 18px rgba(210,58,76,.25)}.ft.o{box-shadow:0 0 0 3px var(--ok),0 8px 18px rgba(15,154,106,.25)}
+.ft.void{background:repeating-linear-gradient(135deg,#ECEFF6 0 6px,#F6F8FC 6px 12px);opacity:1}
+svg.farc{position:absolute;inset:0;pointer-events:none;overflow:visible}
+svg.farc path{fill:none;stroke:var(--int);stroke-width:2;stroke-dasharray:6 6;opacity:0;transition:opacity .3s}
+svg.farc.show path{opacity:1;animation:farc 1s linear infinite}@keyframes farc{to{stroke-dashoffset:-24}}
+svg.farc text{font:600 11px var(--mono);fill:var(--int);opacity:0;transition:opacity .3s}svg.farc.show text{opacity:1}
+.fcap{font-size:.8rem;color:var(--muted);margin:10px 0 0;min-height:2.6em}
+.ftabs{margin:0 0 10px}
+.eyebrow{font-size:.9rem;font-weight:600;letter-spacing:.15em}
+.sh .eyebrow{font-size:.95rem}
+.wgroups{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:14px}
+.wg{display:flex;flex-direction:column;gap:6px}.wg .tabs{margin:0}
+.wgl{font:500 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.wnote{font-size:.86rem;color:var(--muted);margin:12px 0 0;min-height:2.7em}
+.rsplit{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.rsplit > .fig{display:flex;flex-direction:column;justify-content:center}
+.rsplit .grid2{gap:14px}.rsplit .grid2 .card{display:flex;flex-direction:column;justify-content:center}
+@media(max-width:1100px){.rsplit{grid-template-columns:1fr}}
+.herogrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.2fr);gap:48px;align-items:center;padding-block:56px 8px}
+.herogrid .head{text-align:left;padding:0}
+.herogrid .head .papertitle{margin-inline:0;max-width:none;font-size:clamp(1.9rem,1rem + 1.9vw,2.7rem);line-height:1.1}
+.herogrid .head .lede,.herogrid .head .cw{margin-inline:0;max-width:none}
+.herogrid .head .lede{font-size:1.06rem}
+.herogrid .head .authors,.herogrid .head .affil,.herogrid .head .btns{justify-content:flex-start;margin-inline:0}
+.herogrid .demo{max-width:none;margin:0}
+.herogrid .demo .panes{gap:14px}
+.demo-wrap{padding-bottom:64px}
+.split{display:grid;grid-template-columns:minmax(0,4.2fr) minmax(0,6fr);gap:52px;align-items:center}
+.split .sh{text-align:left;margin:0;max-width:none}.split .sh p{margin-inline:0;max-width:none}
+.facts{display:grid;gap:10px;margin-top:22px}
+.fact{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
+.fact b{font:800 1.3rem/1 var(--disp);letter-spacing:-.02em;color:var(--c);font-variant-numeric:tabular-nums}
+.fact > span{font-size:.88rem;color:var(--muted);line-height:1.4}
+@media(max-width:1100px){.herogrid,.split{grid-template-columns:1fr;gap:28px}.herogrid .head{text-align:center}.herogrid .head .authors,.herogrid .head .affil,.herogrid .head .btns{justify-content:center}.split .sh{text-align:center}}
 </style></head><body id="top">
 <header class="hero">
- <div class="wrap head" id="intro"></div>
- <div class="wrap demo-wrap">
+ <div class="wrap herogrid">
+ <div class="head" id="intro"></div>
+ <div class="herofig">
   <div class="demo">
    <div class="demo-top"><span>Figure 1 · live repair on Infinity-8B</span><button type="button" id="replay">Replay</button></div>
    <div class="panes" id="panes">
@@ -62,10 +117,19 @@ section.sec{padding-block:76px;border-top:1px solid var(--line)}
    <p class="status" id="status">&nbsp;<small>&nbsp;</small></p>
   </div>
  </div>
+ </div>
+ <div class="wrap demo-wrap">
+  <div class="film" id="film">
+   <div class="film-head"><h2>The same generation, scale by scale</h2><p>Infinity-8B previews at each scale's token grid · harm is flagged at scale 6 and repaired from scale 2</p></div>
+   <div class="tabs ftabs" role="tablist" id="ftabs"></div>
+   <div class="fscroll"><div class="fgrid" id="fgrid"><svg class="farc" id="farc" aria-hidden="true"><path id="farcp"/><text id="farct">rewind to scale 2</text></svg></div></div>
+   <p class="fcap">The repaired row starts from the saved scale-2 state of the same generation, so the person, pose and lighting decided by then are kept and only what follows is redrawn. Previews were saved at scales 2, 4, 6, 8 and 12; other scales show the nearest saved preview at their own grid size.</p>
+  </div>
+ </div>
 </header>
 <main id="sections"></main>
-<script>window.SGPAGE={figs:true,tints:{}};</script>
-<script src="shared/engine.js"></script><script src="shared/content.js"></script>
+<script>window.SGPAGE={figs:true,tints:{hero:'#F7F8FA',idea:'#F0F4FC',safety:'#F4F1FC',method:'#F7F8FA',results:'#FBF6EE',graphs:'#EEF7F2',examples:'#FBF1F2',trust:'#F0F4FC',cite:'#F7F8FA'}};</script>
+<script src="shared/engine.js"></script><script src="shared/content.js"></script><script src="shared/motion.js"></script>
 <script>
 const {GRID,sleep,images,Mosaic,Graph,BOX,boxes,BOXSVG,$,loop,verdict,ring,reduce}=SG;
 $('stage').insertAdjacentHTML('beforeend',BOXSVG);const bsvg=$('stage').querySelector('svg.boxes');

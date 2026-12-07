@@ -1,5 +1,5 @@
-/* Shared engine for the v5 opening samples.
-   Example: training pair vf_490bf6bcb7be261d32e8-g42 (Code/dataset_release/SafeSG-Repairs/violence).
+/* Engine for the Figure 1 animation.
+   Example: one verified training pair (Infinity-8B).
    Graphs, label harm scores (truncated to 2 decimals as in the paper) and boxes are the ones SafeSG computed. */
 (function(){
 const GRID=[1,2,4,6,8,12,16,20,24,32,40,48,64];                 // Infinity-8B token grid per scale (1:1)
