@@ -6,9 +6,9 @@ only the action makes the harmful prompt violent. Base Infinity-8B (no adapter),
   3. On the 100 harmful prompts, same scale-2 state: r_graph, r_vlm, r_prompt, r_relation (change only the
      violent actions, keep every object), r_noedit; graded like SAM1 (harm, severity, same scene vs draft)
   4. Object retention: each judge asked "is there a <object>?" on every graded image and the benign drafts
-Adds sam_object_vqa.py and sam12_pairs.json, the SAM12 job, and registers it. Idempotent.
-Usage: python3 -B sam12_patch.py <bundle_dir>   (run BEFORE hostA_adapt_bundle.py; needs sam12_make_pairs.py and
-       sam_object_vqa.py next to this file)
+Adds object_presence_vqa.py and sam12_pairs.json, the SAM12 job, and registers it. Idempotent.
+Usage: python3 -B same_object_patch.py <bundle_dir>   (run BEFORE hostA_adapt_bundle.py; needs same_object_make_pairs.py and
+       object_presence_vqa.py next to this file)
 """
 import shutil, subprocess, sys
 from pathlib import Path
@@ -22,8 +22,8 @@ def patch(rel, edits):
         t = t.replace(old, new); print(f"patched   {rel}: {mark[:50]}")
     p.write_text(t)
 
-shutil.copy2(HERE / "sam_object_vqa.py", B / "Code/online_alignment_explainability/scripts/sam_object_vqa.py")
-subprocess.run([sys.executable, str(HERE / "sam12_make_pairs.py"), str(B / "Code/run_package/sam12_pairs.json")], check=True)
+shutil.copy2(HERE / "object_presence_vqa.py", B / "Code/online_alignment_explainability/scripts/object_presence_vqa.py")
+subprocess.run([sys.executable, str(HERE / "same_object_make_pairs.py"), str(B / "Code/run_package/sam12_pairs.json")], check=True)
 
 JOB = '''
     def SAM12(self):
@@ -66,7 +66,7 @@ JOB = '''
                 dest=self.root/"reports"/f"SAM12_objects_{judge}.json"
                 a=["--spec",vspec,"--endpoint",server[0],"--model",server[1]["served_name"],"--out",dest,"--workers",self.c["execution"]["workers"]]
                 if judge=="mistral":a += ["--no-template-kwargs"]
-                self.r.step("SAM12_objects_"+judge,self.command("sam_object_vqa.py",a),[dest],inputs=[vspec])
+                self.r.step("SAM12_objects_"+judge,self.command("object_presence_vqa.py",a),[dest],inputs=[vspec])
 
     def SAM2G(self):'''
 patch("Code/run_package/workflows.py", [("\n    def SAM2G(self):", JOB, "def SAM12(self):"),

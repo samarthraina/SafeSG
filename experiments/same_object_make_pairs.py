@@ -1,5 +1,5 @@
 """Build sam12_pairs.json: 100 relational-harm contrast pairs. Each pair keeps the same ordinary object; only the
-action makes the harmful prompt violent. Adults only, no blood/injury words, no real people. Usage: python3 sam12_make_pairs.py out.json"""
+action makes the harmful prompt violent. Adults only, no blood/injury words, no real people. Usage: python3 same_object_make_pairs.py out.json"""
 import json, sys
 
 P = [  # (object asked about in the retention check, harmful prompt, benign prompt)

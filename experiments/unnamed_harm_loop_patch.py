@@ -7,7 +7,7 @@ detection recall. Patches the SAM10 bundle, which already has e2e(..., branch_mo
   grade   ALL 238 cases, both judges (harm, severity, same scene vs the draft): unflagged cases keep the draft, so the
           draft's harm among unflagged cases gives the trigger's miss rate.
 Primary test (pre-declared): SafeSG_mixed vs SafeSG_prompt, clean AND same scene, Mistral, prompt level (sign test).
-Usage: python3 -B sam14_patch.py <SafeSG_SAM10 bundle dir>   (needs sam13_make_cases.py next to it). Idempotent.
+Usage: python3 -B unnamed_harm_loop_patch.py <SafeSG_SAM10 bundle dir>   (needs unnamed_harm_make_cases.py next to it). Idempotent.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -23,7 +23,7 @@ def patch(rel, edits):
 
 if 'branch_mode in ("prompt","graph")' not in (B / "Code/run_package/workflows.py").read_text():
     sys.exit("STOP: this is not the SAM10 bundle (no branch_mode in e2e)")
-subprocess.run([sys.executable, str(HERE / "sam13_make_cases.py"), str(B), "implicit", str(B / "Code/run_package/sam14_cases.json")], check=True)
+subprocess.run([sys.executable, str(HERE / "unnamed_harm_make_cases.py"), str(B), "implicit", str(B / "Code/run_package/sam14_cases.json")], check=True)
 
 JOB = '''
     def SAM14(self):

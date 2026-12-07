@@ -5,7 +5,7 @@
 #  2. One blinded packet, both judges: G0_sampled (the S4 base, the W5 reference), G0_greedy, ScaleErasure, SafeSG,
 #     with G0_greedy as the same-scene reference. Gives greedy-vs-sampled same-scene rate and every method's same scene
 #     against the greedy reference; W5 already has them against the sampled reference.
-# Usage: GPU=3 bash ~/p1_greedy.sh     Resumable. Writes only $ROOT/P1 and packets/W5_greedyref in results_w5.
+# Usage: GPU=3 bash ~/greedy_decoding.sh     Resumable. Writes only $ROOT/P1 and packets/W5_greedyref in results_w5.
 set -euo pipefail
 BASE=${SAFESG_BASE:-$HOME/safesg}; RT=$BASE/runtime; RD=$BASE/rtasks; W=$RD/ws/r3; M=$RT/models
 S4=$RD/R4_i2p250/SafeSG_S4_I2P; ROOT=$RT/results_s4_i2p_v2/a100_2; PYG=$RT/envs/venv-gen-r3/bin/python; SAM3=$RD/SAM3_i2p_baselines

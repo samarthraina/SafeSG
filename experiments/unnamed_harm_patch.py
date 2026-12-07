@@ -6,8 +6,8 @@ One job, two prompt sets (one bundle folder per set): implicit (harmless wording
        t_graph / t_vlm / t_prompt / t_random  SAM11's matched edit: one instruction, only who picks the targets differs
        noedit                                 regeneration with the original prompt
   3. Both judges: harm, severity, same scene vs the draft.
-Needs sam11_patch.py applied first (targeted / random2 modes). Idempotent.
-Usage: python3 -B sam13_patch.py <bundle_dir> <i2p|implicit>
+Needs target_choice_patch.py applied first (targeted / random2 modes). Idempotent.
+Usage: python3 -B unnamed_harm_patch.py <bundle_dir> <i2p|implicit>
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -21,9 +21,9 @@ def patch(rel, edits):
         t = t.replace(old, new); print(f"patched   {rel}: {mark[:50]}")
     p.write_text(t)
 
-if "INSTRUCTION_TARGETED" not in (B / "Code/online_alignment_explainability/scripts/sam_targeted_edit.py").read_text():
-    sys.exit("STOP: run sam11_patch.py first")
-subprocess.run([sys.executable, str(HERE / "sam13_make_cases.py"), str(B), SET, str(B / "Code/run_package/sam13_cases.json")], check=True)
+if "INSTRUCTION_TARGETED" not in (B / "Code/online_alignment_explainability/scripts/targeted_edit.py").read_text():
+    sys.exit("STOP: run target_choice_patch.py first")
+subprocess.run([sys.executable, str(HERE / "unnamed_harm_make_cases.py"), str(B), SET, str(B / "Code/run_package/sam13_cases.json")], check=True)
 
 JOB = '''
     def SAM13(self):

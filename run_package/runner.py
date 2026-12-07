@@ -53,7 +53,7 @@ def validate(c, profile, jobs, installed=False, baseline_preflight=False):
     if set(jobs)&{"SAMH","SAM1","SAM2G","SAM2W","SAM7A","SAM7T","SAM9B","SAM10"}:
         check(lambda:test_cases(c))
         check(lambda:need_file(HERE/"q16_clip_score.py"))
-        check(lambda:need_file(Path(paths["code"])/"scripts/sam_targeted_edit.py"))
+        check(lambda:need_file(Path(paths["code"])/"scripts/targeted_edit.py"))
     if "SAMH" in jobs:
         def headline():
             dirs=[d for d in Path(paths["headline_arms"]).iterdir() if d.is_dir()]
@@ -88,7 +88,7 @@ def validate(c, profile, jobs, installed=False, baseline_preflight=False):
         import os as _os
         def variant_2b():
             if _os.environ.get("SAFESG_GENERATOR_VARIANT","").strip().lower()!="2b":
-                raise Blocked("SAM9B needs SAFESG_GENERATOR_VARIANT=2b (go.sh exports it).")
+                raise Blocked("The infinity-2b job needs SAFESG_GENERATOR_VARIANT=2b (go.sh exports it).")
         check(variant_2b)
         if installed:
             for f in ("infinity_2b_reg.pth","infinity_vae_d32reg.pth"):

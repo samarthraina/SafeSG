@@ -5,7 +5,7 @@ Adds two branch modes to e2e in the SAM10 bundle (existing modes unchanged):
 SAM17 redraws exactly SAM14's 40 flagged cases (same seeds, so the same scale-2 states), runs both loops with force=True
 on that fixed set, and grades them in one packet with SAM14's graph-only, mixed and text-only finals (read-only).
 Primary test (pre-declared): graph-only vs VLM-only, clean AND same scene, Mistral, prompt level.
-Usage: python3 -B sam17_patch.py <SafeSG_SAM10 bundle dir>   (needs sam13_make_cases.py next to it). Idempotent.
+Usage: python3 -B vlm_branches_patch.py <SafeSG_SAM10 bundle dir>   (needs unnamed_harm_make_cases.py next to it). Idempotent.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -22,7 +22,7 @@ def patch(rel, edits):
 W = "Code/run_package/workflows.py"
 if "trigger_stages" not in (B / W).read_text():
     sys.exit("STOP: this is not the SAM10 bundle (no branch_mode / trigger_stages in e2e)")
-subprocess.run([sys.executable, str(HERE / "sam13_make_cases.py"), str(B), "implicit", str(B / "Code/run_package/sam17_cases.json")], check=True)
+subprocess.run([sys.executable, str(HERE / "unnamed_harm_make_cases.py"), str(B), "implicit", str(B / "Code/run_package/sam17_cases.json")], check=True)
 
 patch(W, [
     ('            pt={x:prompt_texts[x] for x in trig} if prompt_texts is not None else self.rewrite(name+"_prompt",tc,server=server)\n',

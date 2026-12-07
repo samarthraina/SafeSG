@@ -1,5 +1,5 @@
 """Builds the SAM22 training pack: the 368 training pairs whose saved states are complete and hash-valid, their states,
-the graph masks and the parity receipt. Usage: python3 sam22_make_pack.py <training data dir (dtrain)> <out dir>"""
+the graph masks and the parity receipt. Usage: python3 loss_ablation_make_pack.py <training data dir (dtrain)> <out dir>"""
 import json, hashlib, shutil, sys
 from pathlib import Path
 D=Path(sys.argv[1]); ST=D/"run/states"; OUT=Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)

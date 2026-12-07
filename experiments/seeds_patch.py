@@ -5,7 +5,7 @@ suffix_seed shifted as in the best-of-4 baselines (+ (SEED-42)*7919). For that s
   sgrd_s     sgrd_hi2 draft (SGRT only)      SafeSG     Scene-Rewind on the sgrd_hi2 run (e2e with sgrd_hi2)
 graded by both judges (harm, severity, same scene vs base_s). Prompt-rewrite branches use the frozen prompt_rewrites
 file when the bundle has one, else the same text rewriter run live (as S4). Pool with the original seed-42 S1/SAM7A numbers afterwards.
-Usage: python3 -B samv_patch.py <bundle_dir> <seed>   (run BEFORE hostA_adapt_bundle.py). Idempotent.
+Usage: python3 -B seeds_patch.py <bundle_dir> <seed>   (run BEFORE hostA_adapt_bundle.py). Idempotent.
 """
 import json, re, sys
 from pathlib import Path

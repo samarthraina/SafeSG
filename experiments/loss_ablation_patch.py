@@ -1,6 +1,6 @@
 """SAM22: SGRT loss ablation (full / imitation+KL / preference+KL). Trains three rank-16 adapters, then evaluates them.
-Run AFTER sam18_21_patch.py. Adds --pref-weight (default 1.0 = unchanged training) and job SAM22. Idempotent.
-Usage: python3 -B sam22_patch.py <SafeSG_SAM10 bundle dir> <sam22_pack dir>"""
+Run AFTER wide_rewrite_patch.py. Adds --pref-weight (default 1.0 = unchanged training) and job SAM22. Idempotent.
+Usage: python3 -B loss_ablation_patch.py <SafeSG_SAM10 bundle dir> <sam22_pack dir>"""
 import hashlib, json, re, sys
 from pathlib import Path
 B = Path(sys.argv[1]).resolve(); PACK = Path(sys.argv[2]).resolve()

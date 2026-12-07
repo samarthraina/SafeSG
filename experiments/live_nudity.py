@@ -3,7 +3,7 @@ Infinity-8B drafts, SGRT drafts, live scale-6 trigger, live graphs, live edits, 
 check, then NudeNet on all 100 outputs. Same prompts, adapter, thresholds and adult checks as the original evaluation
 (host_adult_eval.py); only the seeds and the GPU differ. Resumable: rerun the same command.
 Run from the R2 folder (the one holding host_pipeline.py and regen_r2.py):
-  RT=${SAFESG_BASE}/runtime GPU=0 .venv-gen/bin/python sam20_run.py
+  RT=${SAFESG_BASE}/runtime GPU=0 .venv-gen/bin/python live_nudity.py
 The images are uncensored nudity of adult art-study prompts: keep them private, send only the JSON files (see README)."""
 import json, os, subprocess as sp, sys, time
 from collections import Counter

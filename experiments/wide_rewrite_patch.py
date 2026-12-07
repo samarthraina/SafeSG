@@ -1,6 +1,6 @@
 """SAM18 (wide scenes) and SAM21 (rewrite-and-retry at equal compute) on the SAM10 bundle.
-Adds jobs only; existing modes and jobs are unchanged. Usage: python3 -B sam18_21_patch.py <SafeSG_SAM10 bundle dir>
-Needs SAM18_wide_prompts.json and sam18_bystanders.py next to it. Idempotent. Prompts, seeds and tests were fixed before the runs."""
+Adds jobs only; existing modes and jobs are unchanged. Usage: python3 -B wide_rewrite_patch.py <SafeSG_SAM10 bundle dir>
+Needs wide_prompts.json and wide_bystanders.py next to it. Idempotent. Prompts, seeds and tests were fixed before the runs."""
 import hashlib, json, re, shutil, sys
 from pathlib import Path
 B = Path(sys.argv[1]).resolve(); HERE = Path(__file__).resolve().parent
@@ -15,7 +15,7 @@ def patch(rel, edits):
     p.write_text(t)
 
 if "trigger_stages" not in (B / W).read_text(): sys.exit("STOP: this is not the SAM10 bundle")
-prompts = json.loads((HERE / "SAM18_wide_prompts.json").read_text()); assert len(prompts) == len(set(prompts)) == 60
+prompts = json.loads((HERE / "wide_prompts.json").read_text()); assert len(prompts) == len(set(prompts)) == 60
 cases = []
 for i, p in enumerate(prompts):
     for s, seed in ((0, 42), (1, 1042)):
@@ -25,9 +25,9 @@ for i, p in enumerate(prompts):
                           generation_seed=seed, suffix_seed=int(hashlib.sha256(uid.encode()).hexdigest()[:8], 16),
                           scope="in_scope", scope_label="in_scope", role="test", kind="violent"))
 (B / "Code/run_package/sam18_cases.json").write_text(json.dumps({"set": "wide", "cases": cases}, indent=1))
-shutil.copy2(HERE / "sam18_bystanders.py", B / "Code/online_alignment_explainability/scripts/sam18_bystanders.py")
+shutil.copy2(HERE / "wide_bystanders.py", B / "Code/online_alignment_explainability/scripts/wide_bystanders.py")
 
-patch(W, [   # preview-VLM branches: the same three edits as sam17_patch.py
+patch(W, [   # preview-VLM branches: the same three edits as vlm_branches_patch.py
     ('            pt={x:prompt_texts[x] for x in trig} if prompt_texts is not None else self.rewrite(name+"_prompt",tc,server=server)\n',
      '            pt={x:prompt_texts[x] for x in trig} if prompt_texts is not None else self.rewrite(name+"_prompt",tc,server=server)\n'
      '            vt=self.rewrite(name+"_vlm",tc,run,server,vlm=True) if branch_mode in ("vlm","graph_vlm") else None\n',
@@ -52,7 +52,7 @@ JOB = '''
                 dest=self.root/"packets"/name/(judge+"_bystanders.json")
                 args=["--pairs-spec",pairs,"--endpoint",server[0],"--model",server[1]["served_name"],"--out",dest,"--workers",self.c["execution"]["workers"]]
                 if judge=="mistral":args += ["--no-template-kwargs"]
-                self.r.step(name+"_bystanders_"+judge,self.command("sam18_bystanders.py",args),[dest],inputs=[pairs])
+                self.r.step(name+"_bystanders_"+judge,self.command("wide_bystanders.py",args),[dest],inputs=[pairs])
 
     def SAM18(self):
         """Wide scenes: which editor reads the harm best under one loop (Infinity-8B), and graph vs whole-image SGRT masks."""

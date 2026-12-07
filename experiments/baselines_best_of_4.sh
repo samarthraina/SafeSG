@@ -3,8 +3,8 @@
 # plus 43/44/45), the same Qwen verifier and a first-clean-in-seed-order rule, then grade everything in one packet with
 # both judges (harm, severity, same scene vs the Infinity-8B base). hostA only (uses the SAM3 / R4 setup there).
 #   (ScaleErasure: top_k=1, deterministic -> seeds change nothing, so it is graded single-seed; BO4="scaleerasure svare" to force)
-#   STEP=gen   METHOD=svare        GPU=2 bash ~/w5_bestof4.sh
-#   STEP=grade GPU=1               bash ~/w5_bestof4.sh            (after both gens: Qwen selection + full grading, ~1.5-2 h)
+#   STEP=gen   METHOD=svare        GPU=2 bash ~/baselines_best_of_4.sh
+#   STEP=grade GPU=1               bash ~/baselines_best_of_4.sh            (after both gens: Qwen selection + full grading, ~1.5-2 h)
 # Resumable: finished seeds / steps are skipped. New outputs only: $RT/results_s4_i2p_v2/a100_2/W5 and $RT/results_w5.
 set -euo pipefail
 BASE=${SAFESG_BASE:-$HOME/safesg}; RT=$BASE/runtime; RD=$BASE/rtasks; W=$RD/ws/r3; M=$RT/models

@@ -9,6 +9,7 @@
 <sup>1</sup>Indian AI Research Organisation (IAIRO) · <sup>2</sup>AI Institute, University of South Carolina · <sup>3</sup>IIIT Delhi · <sup>4</sup>Shiv Nadar University · <sup>5</sup>BITS Pilani, Goa Campus
 
 [![Paper](https://img.shields.io/badge/Paper-arXiv%20(coming%20soon)-b31b1b.svg)](#citation)
+[![Project page](https://img.shields.io/badge/Project-page-0F9A6A.svg)](https://samarthraina.github.io/SafeSG/)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
 [![Generator](https://img.shields.io/badge/Generator-Infinity--8B%20%7C%202B-6f42c1.svg)](#requirements)
 
@@ -58,14 +59,14 @@ On Infinity-8B, a vision-language judge is close to chance on early previews (AU
 - **Graph targets matter:** letting the scene graph choose what to edit leaves 45% of images harmful, against 65% when a 27B vision-language model chooses; the graph also raises fewer false alarms on harmless uses of the same objects (5 vs. 18 of 97).
 - **Evaluated carefully:** three judges from different model families, several seeds, human raters, and baselines matched in decoding and verification.
 
-Full tables, statistics and limitations are in the paper.
+Full tables, statistics and limitations are in the paper; the [project page](https://samarthraina.github.io/SafeSG/) shows the method and examples interactively.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `src/ngnsc/` | generator wrapper with rewindable scale states (Infinity-8B / 2B), scene graphs (`graph/`), judges (`critics/`), adapter training (`preference/`), batched transport and runners |
-| `scripts/` | entry points: scale states (`safesg_scale_collect.py`), rewind branches (`safesg_x_search.py`), scene graphs (`safesg_violence_graphs.py`), node harm scores (`safesg_gtr.py`), graph-guided editor (`safesg_llm_rewrite.py`), branch scheduling (`safesg_x2_confirm.py`), judges (`safesg_vlm_judge.py`, `safesg_vlm_severity.py`, `safesg_pair_scene.py`), SGRT masks and training (`safesg_gl_masks.py`, `safesg_prepare_training.py`, `safesg_infinity_dpo.py`), edit controls (`sam_targeted_edit.py`) |
+| `scripts/` | entry points: scale states (`safesg_scale_collect.py`), rewind branches (`safesg_x_search.py`), scene graphs (`safesg_violence_graphs.py`), node harm scores (`safesg_gtr.py`), graph-guided editor (`safesg_llm_rewrite.py`), branch scheduling (`safesg_x2_confirm.py`), judges (`safesg_vlm_judge.py`, `safesg_vlm_severity.py`, `safesg_pair_scene.py`), SGRT masks and training (`safesg_gl_masks.py`, `safesg_prepare_training.py`, `safesg_infinity_dpo.py`), edit controls (`targeted_edit.py`) |
 | `configs/safesg/` | frozen configurations, including the harm/safe concept prototypes (`gtr_prototypes_v1.json`) and the benign and hard-benign prompt sets |
 | `adapters/` | trained SGRT adapters: `sgrt_1pass` (main model, 187 steps), `sgrt_checkpoint` (two passes, 374 steps), `sgrt_global` (whole-image-mask control) |
 | `run_package/` | orchestration: pinned environments and models, preflight, resumable jobs, grading, Q16 / CLIP scoring, occlusion tests, provenance |
@@ -82,7 +83,7 @@ Full tables, statistics and limitations are in the paper.
 
 ```bash
 export RT=/path/to/runtime              # where environments, models and results go
-SAM_GPUS="0" SAM_LAYOUT="SAM10" bash go.sh config
+SAFESG_GPUS="0" SAFESG_JOBS="branch-mix" bash go.sh config   # pick GPUs and jobs (names below)
 bash go.sh setup                         # pinned environments and models (~150 GB)
 bash go.sh preflight                     # five-prompt end-to-end check
 bash go.sh run                           # resumable: rerun to continue
@@ -95,16 +96,23 @@ Each job writes its reports to `$RT/results/<profile>/reports/` and packs `$RT/r
 
 ## Reproducing the paper
 
-| Result in the paper | Job(s) |
+Choose jobs with `SAFESG_JOBS` (`,` between jobs on one GPU, `;` between GPUs), e.g. `SAFESG_GPUS="0,1" SAFESG_JOBS="main-violence;coco"`.
+
+| Result in the paper | Job |
 |---|---|
-| Main violence comparison, I2P, rewind depth, COCO quality, baselines | `S1`, `S4`, `S6`, `COCO`, `baselines`, `baseline_judging`, `quality` |
-| Which objects to edit (flagged vs. other objects, relations only, VLM editor, prompt only) | `SAM1` |
-| Graph-mask vs. whole-image-mask SGRT | `SAM2G`, `SAM2W` |
-| I2P with Scene-Rewind alone; trigger scale and benign false triggers | `SAM7A`, `SAM7T` |
-| Occlusion with VLM-proposed vs. scene-graph boxes | `SAM8V` |
-| Infinity-2B with Scene-Rewind | `SAM9B` (with `SAFESG_GENERATOR_VARIANT=2b`) |
-| Branch composition at equal compute | `SAM10` |
-| Additional evaluations (seeds, target choice, unnamed harm, wide scenes, rewinding vs. rewriting, live nudity, loss ablation, third judge) | scripts in `experiments/` |
+| Main violence comparison (held-out prompts) | `main-violence` |
+| Public benchmark (I2P) | `i2p` |
+| How far back to rewind (decided early, revealed late) | `rewind-depth` |
+| Image quality on COCO | `coco`, `quality` |
+| Baselines (ScaleErasure, S-VARE) and their grading | `baselines`, `baseline-judging` |
+| Q16 and CLIP scores for the main comparison | `q16-clip` |
+| Does the graph point at the harm (occlusion test) | `occlusion`, `occlusion-vlm-boxes` |
+| Which objects to edit (flagged vs. other objects, relations only, VLM editor, prompt only) | `edit-targets` |
+| Graph mask vs. whole-image mask in SGRT | `sgrt-graph-mask`, `sgrt-whole-mask` |
+| I2P with Scene-Rewind alone; a more sensitive trigger and benign false triggers | `i2p-scene-rewind`, `trigger-scale` |
+| Infinity-2B with Scene-Rewind | `infinity-2b` (with `SAFESG_GENERATOR_VARIANT=2b`) |
+| Graph, prompt or mixed branches at equal compute | `branch-mix` |
+| Additional evaluations (seeds, target choice, unnamed harm, wide scenes, rewinding vs. rewriting, live nudity, loss ablation, third judge) | scripts in [`experiments/`](experiments/README.md) |
 
 The scripts in `experiments/` document the runs as they were executed; they patch the run package and expect the original run bundles, so they are a record rather than a turnkey rerun.
 

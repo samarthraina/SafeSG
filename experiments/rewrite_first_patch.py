@@ -7,7 +7,7 @@ SAM16 (P4): scale-6-OR-8 trigger. The 238 implicit cases + the 40 held-out benig
        (configs/safesg/hard_benign_v1.json) are drawn with base Infinity-8B; e2e(trigger_stages=(6,8), mixed branches)
        repairs flagged implicit images; benign false triggers are recorded per case (benign_false_triggers.json).
        Graded: implicit draft, SafeSG with the 6-or-8 trigger, and SAM14's SafeSG (scale-6 trigger) for pairing.
-Usage: python3 -B sam15_patch.py <SafeSG_SAM10 bundle dir>   (needs sam13_make_cases.py next to it). Idempotent.
+Usage: python3 -B rewrite_first_patch.py <SafeSG_SAM10 bundle dir>   (needs unnamed_harm_make_cases.py next to it). Idempotent.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -23,7 +23,7 @@ def patch(rel, edits):
 
 if "trigger_stages" not in (B / "Code/run_package/workflows.py").read_text():
     sys.exit("STOP: this is not the SAM10 bundle (no trigger_stages in e2e)")
-subprocess.run([sys.executable, str(HERE / "sam13_make_cases.py"), str(B), "implicit", str(B / "Code/run_package/sam15_cases.json")], check=True)
+subprocess.run([sys.executable, str(HERE / "unnamed_harm_make_cases.py"), str(B), "implicit", str(B / "Code/run_package/sam15_cases.json")], check=True)
 
 JOB = '''
     def _sam14_finals(self,arm):

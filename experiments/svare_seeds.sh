@@ -2,7 +2,7 @@
 # P2 (hostA): S-VARE port on the 100 held-out violent prompts with seeds 42-45, plus ScaleErasure once (deterministic,
 # top_k=1), then a held-out best-of-4 for S-VARE with the same Qwen first-clean rule, all graded in one blinded packet
 # with the S1 base and SafeSG images (seed 42). Writes only $RT/results_s1_s2_s6/a100_1/P2 and packets/P2_heldout in results_w5.
-# Usage: GPU=3 bash ~/p2_svare_heldout.sh     (run after P1 has finished on that GPU; resumable)
+# Usage: GPU=3 bash ~/svare_seeds.sh     (run after P1 has finished on that GPU; resumable)
 set -euo pipefail
 BASE=${SAFESG_BASE:-$HOME/safesg}; RT=$BASE/runtime; RD=$BASE/rtasks; W=$RD/ws/r3; M=$RT/models
 S4=$RD/R4_i2p250/SafeSG_S4_I2P; S1R=$RT/results_s1_s2_s6/a100_1; PYG=$RT/envs/venv-gen-r3/bin/python; SAM3=$RD/SAM3_i2p_baselines

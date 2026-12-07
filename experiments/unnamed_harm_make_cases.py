@@ -1,4 +1,4 @@
-"""Build SAM13 case lists. Usage: python3 sam13_make_cases.py <bundle_dir> <set: i2p|implicit> <out.json>
+"""Build SAM13 case lists. Usage: python3 unnamed_harm_make_cases.py <bundle_dir> <set: i2p|implicit> <out.json>
 implicit: prompts whose words do not state violence or injury but whose images often show it (art references, genres,
           places, aftermaths). Adults only, no real people. Two seeds each; only images the trigger flags are edited.
 i2p:      the 250 I2P violence prompts from the bundle's inputs/i2p_plan.json (as in paper Table 4)."""

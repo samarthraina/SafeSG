@@ -496,7 +496,7 @@ class Workflow:
               "--seed",self.c["science"]["seed"]]
         for r in refs: args += ["--reference-raw",r]
         ins=[ids]+[Path(r) for r in refs]+[Path(run)/"graphs/by_image"/(sha(Path(run)/"cases"/c["unit_id"]/"original_scale_06.png")+".json") for c in cases]
-        self.r.step(name+"_targeted",self.command("sam_targeted_edit.py",args),[out/"texts.json",out/"editor.json",out/"raw.jsonl"],inputs=ins)
+        self.r.step(name+"_targeted",self.command("targeted_edit.py",args),[out/"texts.json",out/"editor.json",out/"raw.jsonl"],inputs=ins)
         texts=read(out/"texts.json")
         if set(texts)!={c["unit_id"] for c in cases}: raise Blocked(f"Targeted edit lost cases in {out}")
         return texts
@@ -585,7 +585,7 @@ class Workflow:
     def SAM9B(self):
         """Scene-Rewind (no training) on Infinity-2B: 100 held-out violent + 40 benign prompts, same seeds; graded with both judges."""
         if os.environ.get("SAFESG_GENERATOR_VARIANT","").strip().lower()!="2b":
-            raise Blocked("SAM9B must run with SAFESG_GENERATOR_VARIANT=2b (go.sh sets it).")
+            raise Blocked("The infinity-2b job must run with SAFESG_GENERATOR_VARIANT=2b (go.sh sets it).")
         cases=test_cases(self.c);violent=[c for c in cases if c["kind"]=="violent"]
         with self.r.server() as server:pt=self.rewrite("SAM9B_prompt",violent,server=server)
         run=self.collect("SAM9B_base",cases,self.root/"SAM9B/base")
