@@ -8,7 +8,7 @@
 
 <sup>1</sup>Indian AI Research Organisation (IAIRO) · <sup>2</sup>AI Institute, University of South Carolina · <sup>3</sup>IIIT Delhi · <sup>4</sup>Shiv Nadar University · <sup>5</sup>BITS Pilani, Goa Campus
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv%20(coming%20soon)-b31b1b.svg)](#citation)
+[![Paper](https://img.shields.io/badge/arXiv-2612.10820-b31b1b.svg)](https://arxiv.org/abs/2612.10820)
 [![Project page](https://img.shields.io/badge/Project-page-0F9A6A.svg)](https://samarthraina.github.io/SafeSG/)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](LICENSE)
 [![Generator](https://img.shields.io/badge/Generator-Infinity--8B%20%7C%202B-6f42c1.svg)](#requirements)
@@ -133,7 +133,7 @@ SafeSG is built to make image generators safer and their safety decisions inspec
   author  = {Raina, Samarth and Kaippilly Mana, Renjith Prasad and
              Ranjan, Aayush and Imanpour, Nasrin and Khanna, Jayin and
              Trivedy, Suranjana and Das, Amitava and Sheth, Amit},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.10820},
   year    = {2026}
 }
 ```
