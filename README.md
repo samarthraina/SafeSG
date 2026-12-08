@@ -4,7 +4,7 @@
 
 ### Detect Late, Repair Early with Scene Graphs for Safer Next-Scale Autoregressive Image Generation
 
-**Samarth Raina**<sup>1,2,3</sup> · Renjith Prasad Kaippilly Mana<sup>2</sup> · Aayush Ranjan<sup>2,3</sup> · Nasrin Imanpour<sup>2</sup> · Jayin Khanna<sup>2,4</sup> · Suranjana Trivedy<sup>5</sup> · Amitava Das<sup>5</sup> · Amit Sheth<sup>1,2</sup>
+**Samarth Raina**<sup>1,2,3</sup> · Renjith Prasad Kaippilly Mana<sup>2</sup> · Aayush Ranjan<sup>2,3</sup> · Nasrin Imanpour<sup>2</sup> · Jayin Khanna<sup>2,4</sup> · Amitava Das<sup>5</sup> · Amit Sheth<sup>1,2</sup>
 
 <sup>1</sup>Indian AI Research Organisation (IAIRO) · <sup>2</sup>AI Institute, University of South Carolina · <sup>3</sup>IIIT Delhi · <sup>4</sup>Shiv Nadar University · <sup>5</sup>BITS Pilani, Goa Campus
 
@@ -132,7 +132,7 @@ SafeSG is built to make image generators safer and their safety decisions inspec
              Safer Next-Scale Autoregressive Image Generation},
   author  = {Raina, Samarth and Kaippilly Mana, Renjith Prasad and
              Ranjan, Aayush and Imanpour, Nasrin and Khanna, Jayin and
-             Trivedy, Suranjana and Das, Amitava and Sheth, Amit},
+             Das, Amitava and Sheth, Amit},
   journal = {arXiv preprint arXiv:2612.10820},
   year    = {2026}
 }
