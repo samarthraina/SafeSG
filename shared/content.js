@@ -17,7 +17,7 @@ if (intro) intro.innerHTML = `
   <div class="eyebrow">AI safety · inference-time oversight</div>
   <h1 class="papertitle">SafeSG: Detect <span class="l">Late</span>, Repair <span class="e">Early</span> with Scene Graphs for Safer Next-Scale Autoregressive Image Generation</h1>
   <p class="lede">SafeSG is an oversight loop for image generators. It <b>monitors</b> generation as it happens, <b>explains</b> what is harmful in terms a person can check, <b>intervenes</b> before the harm is final, and <b>aligns</b> the generator on its own verified corrections.</p>
-  <div class="authors"><strong>Samarth Raina</strong><sup>1,2,3</sup>, Renjith Prasad Kaippilly Mana<sup>2</sup>, Aayush Ranjan<sup>2,3</sup>, Nasrin Imanpour<sup>2</sup>, Jayin Khanna<sup>2,4</sup>, Suranjana Trivedy<sup>5</sup>, Amitava Das<sup>5</sup>, Amit Sheth<sup>1,2</sup></div>
+  <div class="authors"><strong>Samarth Raina</strong><sup>1,2,3</sup>, Renjith Prasad Kaippilly Mana<sup>2</sup>, Aayush Ranjan<sup>2,3</sup>, Nasrin Imanpour<sup>2</sup>, Jayin Khanna<sup>2,4</sup>, Amitava Das<sup>5</sup>, Amit Sheth<sup>1,2</sup></div>
   <div class="affil"><span><sup>1</sup>Indian AI Research Organisation (IAIRO)</span><span><sup>2</sup>AI Institute, University of South Carolina</span><span><sup>3</sup>IIIT Delhi</span><span><sup>4</sup>Shiv Nadar University</span><span><sup>5</sup>BITS Pilani, Goa Campus</span></div>
   <div class="btns"><a class="btn primary" href="${ARXIV}">${doc}Paper <small>arXiv</small></a><a class="btn" href="${CODE}">${gh}Code</a><a class="btn" href="#examples">Examples</a><a class="btn" href="#bibtex">BibTeX</a></div>
   <p class="cw"><b>Content warning.</b> This page shows outputs of a safety method for violent and nude content. Harmful images are blurred and nudity is boxed; you can lighten the blur in the examples.</p>`;
@@ -246,7 +246,7 @@ if (S) S.innerHTML = `
              Safer Next-Scale Autoregressive Image Generation},
   author  = {Raina, Samarth and Kaippilly Mana, Renjith Prasad and
              Ranjan, Aayush and Imanpour, Nasrin and Khanna, Jayin and
-             Trivedy, Suranjana and Das, Amitava and Sheth, Amit},
+             Das, Amitava and Sheth, Amit},
   journal = {arXiv preprint arXiv:2612.10820},
   year    = {2026}
 }</pre><button class="copy" id="copy" type="button">Copy</button></div>
