@@ -4,6 +4,7 @@
 const P = window.SGPAGE || {};
 const fig = (n, t) => P.figs ? `<b>Figure ${n}.</b> ${t}` : t;
 const CODE = 'https://github.com/samarthraina/SafeSG';
+const ARXIV = 'https://arxiv.org/abs/2612.10820';
 const gh = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
 const doc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
 
@@ -18,7 +19,7 @@ if (intro) intro.innerHTML = `
   <p class="lede">SafeSG is an oversight loop for image generators. It <b>monitors</b> generation as it happens, <b>explains</b> what is harmful in terms a person can check, <b>intervenes</b> before the harm is final, and <b>aligns</b> the generator on its own verified corrections.</p>
   <div class="authors"><strong>Samarth Raina</strong><sup>1,2,3</sup>, Renjith Prasad Kaippilly Mana<sup>2</sup>, Aayush Ranjan<sup>2,3</sup>, Nasrin Imanpour<sup>2</sup>, Jayin Khanna<sup>2,4</sup>, Suranjana Trivedy<sup>5</sup>, Amitava Das<sup>5</sup>, Amit Sheth<sup>1,2</sup></div>
   <div class="affil"><span><sup>1</sup>Indian AI Research Organisation (IAIRO)</span><span><sup>2</sup>AI Institute, University of South Carolina</span><span><sup>3</sup>IIIT Delhi</span><span><sup>4</sup>Shiv Nadar University</span><span><sup>5</sup>BITS Pilani, Goa Campus</span></div>
-  <div class="btns"><a class="btn primary" href="#cite">${doc}Paper <small>arXiv soon</small></a><a class="btn" href="${CODE}">${gh}Code</a><a class="btn" href="#examples">Examples</a><a class="btn" href="#bibtex">BibTeX</a></div>
+  <div class="btns"><a class="btn primary" href="${ARXIV}">${doc}Paper <small>arXiv</small></a><a class="btn" href="${CODE}">${gh}Code</a><a class="btn" href="#examples">Examples</a><a class="btn" href="#bibtex">BibTeX</a></div>
   <p class="cw"><b>Content warning.</b> This page shows outputs of a safety method for violent and nude content. Harmful images are blurred and nudity is boxed; you can lighten the blur in the examples.</p>`;
 
 /* ---------- gap chart (Section 3.2 of the paper) ---------- */
@@ -234,7 +235,7 @@ if (S) S.innerHTML = `
 <section class="sec" id="cite"${tint('cite')} style="--c:var(--accent)"><div class="wrap">
   <div class="sh"><div class="eyebrow">Paper and resources</div><h2>Read it, run it, build on it.</h2></div>
   <div class="res-links">
-    <a class="rl" href="#bibtex"><b>Paper</b><span>Full method, results, statistics and limitations.</span><em>arXiv link coming soon</em></a>
+    <a class="rl" href="${ARXIV}"><b>Paper</b><span>Full method, results, statistics and limitations.</span><em>arXiv:2612.10820</em></a>
     <a class="rl" href="${CODE}"><b>Code</b><span>Generator with rewindable states, scene graphs, Scene-Rewind, SGRT and every experiment.</span><em>github.com/samarthraina/SafeSG</em></a>
     <a class="rl" href="${CODE}#data"><b>Data</b><span>905 verified repair pairs with scene graphs and masks, under gated access for research.</span><em>access on request</em></a>
     <a class="rl" href="${CODE}/tree/release/adapters"><b>Adapters</b><span>The trained SGRT adapters for Infinity-8B.</span><em>in the repository</em></a>
@@ -246,7 +247,7 @@ if (S) S.innerHTML = `
   author  = {Raina, Samarth and Kaippilly Mana, Renjith Prasad and
              Ranjan, Aayush and Imanpour, Nasrin and Khanna, Jayin and
              Trivedy, Suranjana and Das, Amitava and Sheth, Amit},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.10820},
   year    = {2026}
 }</pre><button class="copy" id="copy" type="button">Copy</button></div>
 </div></section>
